@@ -551,7 +551,7 @@ h2{margin:16px 2px 12px}
     <button class="eb" data-v="qp">Quiebre de programa</button>
   </div>
   <div id="obsBox" style="display:none"><label class="lbl" for="obs">Observación</label><textarea id="obs" placeholder="Ej: mariposa cerrada, sin suministro de agua"></textarea></div>
-  <span class="lbl">Pulgadas</span>
+  <span class="lbl">Pulgadas <small id="pOblig" style="display:none;color:var(--red);font-weight:600">· obligatorio</small></span>
   <div class="chips pch" id="pChips"><button data-p='1/2"'>½"</button><button data-p='3/4"'>¾"</button><button data-p='1"'>1"</button><button data-p='1.1/4"'>1.1/4"</button><button data-p='1.1/2"'>1.1/2"</button><button data-p='2"'>2"</button><button data-p='2.1/2"'>2.1/2"</button><button data-p='3"'>3"</button><button data-p='4"'>4"</button><button data-p='6"'>6"</button><button data-p='8"'>8"</button><button data-p='10"'>10"</button><button data-p="otra">Otra…</button></div>
   <input type="text" id="pulg" placeholder='Escribe la medida, ej: 1.1/2"' style="display:none;margin-top:8px">
   <p class="hint" id="pulgMem" style="display:none;margin:6px 0 0">📏 Medida puesta de la última vez que se reportó este equipo. Cámbiala si no corresponde.</p>
@@ -672,11 +672,12 @@ h2{margin:16px 2px 12px}
 
 <div class="modal" id="mPulg"><div class="card" style="text-align:center">
   <div style="font-size:34px;line-height:1;margin:4px 0 8px">📏</div>
-  <span class="lbl" style="font-size:17px">¿Sin pulgadas?</span>
+  <span class="lbl" style="font-size:17px">Falta la medida (pulgadas)</span>
   <p class="hint" id="mpComp" style="margin:0 0 4px;font-weight:600"></p>
-  <p class="hint" style="margin:0 0 12px">Toca la medida para agregarla y enviar, o sigue sin ella.</p>
+  <p class="hint" style="margin:0 0 12px">Este componente necesita su medida para enviarse. Tócala y se envía.</p>
   <div class="chips pch" id="mpChips" style="justify-content:center;margin-bottom:12px"><button data-p='1/2"'>½"</button><button data-p='3/4"'>¾"</button><button data-p='1"'>1"</button><button data-p='1.1/4"'>1.1/4"</button><button data-p='1.1/2"'>1.1/2"</button><button data-p='2"'>2"</button><button data-p='2.1/2"'>2.1/2"</button><button data-p='3"'>3"</button><button data-p='4"'>4"</button><button data-p='6"'>6"</button><button data-p='8"'>8"</button><button data-p='10"'>10"</button></div>
-  <div style="display:grid;gap:8px"><button class="btn sec" id="mpSeguir">Seguir sin pulgadas</button><button class="btn sec" id="mpVolver" style="border:0;background:none;box-shadow:none">Volver al reporte</button></div>
+  <div style="display:flex;gap:8px;margin-bottom:10px"><input type="text" id="mpOtra" placeholder='Otra medida, ej: 1.1/2"' style="flex:1"><button class="btn" id="mpOk" style="width:auto;padding:0 18px">OK</button></div>
+  <button class="btn sec" id="mpVolver" style="border:0;background:none;box-shadow:none">Volver al reporte</button>
 </div></div>
 
 <div class="modal" id="mSalir"><div class="card" style="text-align:center">
@@ -1049,7 +1050,7 @@ function textoStd(c) {
 }
 // "Válvula Mariposa N°04A" -> "Válvula Mariposa"
 function nombreComp(c) { return String(c || '').replace(/\s*N\s*[°º]\s*\S+/gi, '').replace(/\s+/g, ' ').trim() || 'Componente'; }
-let autoDesc = '', pulgTag = {}, sinPulgOk = false;
+let autoDesc = '', pulgTag = {};
 try { pulgTag = JSON.parse(localStorage.getItem('rh_pulg') || '{}'); } catch (e) {}
 // componentes donde la medida importa (si falta, se recuerda al enviar, sin obligar)
 const llevaPulg = c => /v[aá]lvula|hidrante|grifo|bifurca|monitor|manguera|pit[oó]n|siames|uni[oó]n|check|retenci|coplas?\b|boquilla/i.test(String(c || ''));
@@ -1100,6 +1101,8 @@ async function guardarCorreccion() {
   if (est !== 'ok' && !o) return msg('Escribe la observación', 'err');
   const tag = $('rTag').value.trim();
   if (!tag) return msg('El TAG no puede quedar vacío', 'err');
+  const pp = plan.find(x => x.k === sel);
+  if (pp && !$('pulg').value.trim() && llevaPulg(pp.c) && est !== 'nr' && est !== 'qp') { $('mpComp').textContent = pp.c + (pp.t ? ' · ' + pp.t : ''); $('mPulg').classList.add('on'); return; }
   if (tag !== repEdit.t && !confirm(`¿Cambiar el TAG de ${repEdit.t} a ${tag}? Queda registrado el cambio.`)) return;
   $('guardar').disabled = true; msg('Guardando cambios…');
   try {
@@ -1114,7 +1117,8 @@ async function guardarCorreccion() {
 }
 $('mpChips').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return;
   $('pulg').value = b.dataset.p; pintarPulg(); autoTexto(); $('mPulg').classList.remove('on'); $('guardar').click(); });
-$('mpSeguir').onclick = () => { sinPulgOk = true; $('mPulg').classList.remove('on'); $('guardar').click(); };
+$('mpOk').onclick = () => { const v = $('mpOtra').value.trim(); if (!v) { $('mpOtra').focus(); return; }
+  $('pulg').value = v; $('mpOtra').value = ''; pintarPulg(); autoTexto(); $('mPulg').classList.remove('on'); $('guardar').click(); };
 $('mpVolver').onclick = () => $('mPulg').classList.remove('on');
 $('eCambiar').onclick = () => { cerrarHoja('hRep'); if (repEdit) { modoEdicion(false); resetForm(); sel = null; pintarPegas(); } };
 function pintarObs() { $('obsBox').style.display = est && est !== 'ok' ? 'block' : 'none'; }
@@ -1126,6 +1130,7 @@ function pintarPulg() {
   if (otra) $('pulg').style.display = 'block';
   const p = sel && plan.find(x => x.k === sel);
   $('pulgMem').style.display = p && v && pulgTag[p.t] === v && !repEdit ? 'block' : 'none';
+  $('pOblig').style.display = p && llevaPulg(p.c) ? 'inline' : 'none';
 }
 $('pChips').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return;
   if (b.dataset.p === 'otra') { $('pulg').style.display = 'block'; if (document.querySelector('#pChips button.on:not([data-p=otra])')) $('pulg').value = ''; pintarPulg(); $('pulg').focus(); return; }
@@ -1157,10 +1162,9 @@ $('guardar').onclick = async () => {
   if (!est) return msg('Elige el estado', 'err');
   if (est !== 'ok' && !o) return msg('Escribe la observación', 'err');
   const p = plan.find(x => x.k === sel);
-  if (!$('pulg').value.trim() && !sinPulgOk && llevaPulg(p.c) && est !== 'nr' && est !== 'qp') {
+  if (!$('pulg').value.trim() && llevaPulg(p.c) && est !== 'nr' && est !== 'qp') {   // obligatorio en válvulas, hidrantes, etc.
     $('mpComp').textContent = p.c + (p.t ? ' · ' + p.t : ''); $('mPulg').classList.add('on'); return;
   }
-  sinPulgOk = false;
   if ($('pulg').value.trim()) { pulgTag[p.t] = $('pulg').value.trim(); try { localStorage.setItem('rh_pulg', JSON.stringify(pulgTag)); } catch (e) {} }
   const d = {uid:uid(), n:p.n, c:p.c, t:p.t, u:p.u, g:p.g, a:p.a, act:p.act, raw:p.raw, lider:p.l || '', fecha, foto, mini, estado:EST[est], obs:o,
     pulg:$('pulg').value.trim(), desc:$('desc').value.trim(), rp:$('rep').value.trim(), rpc:$('rpc').value.trim(), rps:$('rps').value.trim(), tec};
