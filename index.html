@@ -98,7 +98,8 @@ details.repd input{margin-top:8px}
 .eb{min-height:50px;border-radius:12px;border:2px solid var(--line);background:var(--card);color:var(--ink);font:600 15px Inter,sans-serif;cursor:pointer;text-align:left;padding:0 14px}
 .eb:hover{border-color:var(--gris)}
 .eb.sel[data-v=ok]{background:var(--okb);border-color:var(--ok)}.eb.sel[data-v=obs]{background:var(--obsb);border-color:var(--obs)}.eb.sel[data-v=fs]{background:var(--fsb);border-color:var(--fs)}
-textarea,input[type=text]{width:100%;font:16px Inter,sans-serif;padding:12px;border:1px solid var(--line);border-radius:10px;background:#f8f9fb;color:var(--ink)}
+textarea,input[type=text],input[type=date],input[type=email],input[type=tel]{width:100%;font:16px Inter,sans-serif;padding:12px;border:1px solid var(--line);border-radius:10px;background:#f8f9fb;color:var(--ink)}
+input[type=date]{min-height:46px;font-weight:500}
 textarea:focus,input:focus{outline:2px solid var(--gris);outline-offset:1px;background:#fff}
 textarea{min-height:80px;resize:vertical}
 select{width:100%;font:16px Inter,sans-serif;padding:12px;border:1px solid var(--line);border-radius:10px;background:#f8f9fb;color:var(--ink)}
@@ -360,6 +361,34 @@ h2{margin:16px 2px 12px}
   .sheet.on{transform:translate(-50%,-50%);opacity:1;pointer-events:auto}
   .fab{bottom:28px}
 }
+.editAviso{background:#fff8e6;border:1px solid #f3d38b;color:#7a5200;border-radius:12px;padding:10px 12px;font-size:13.5px;margin-bottom:10px}
+.tagw{display:inline-block;background:#fff3d6;color:#8a5a00;border-radius:8px;padding:2px 8px;font-size:12px;font-weight:700;margin:2px 0}
+.tipos{grid-template-columns:repeat(3,1fr)}
+.tipos button{min-height:44px;font-size:13px;padding:0 4px;line-height:1.15}
+.dpags .ex b{background:#5f6478}
+.prow{display:flex;align-items:center;gap:8px;padding:9px 0;border-top:1px solid #f0f1f4}
+.prow .tx{flex:1;min-width:0}.prow .tx b{margin-right:6px}.prow .tx small{display:block;color:var(--mut);font-size:12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.prow .dup{color:var(--fs);font-weight:700;font-size:12px}
+.prow button{flex:none}
+.areas{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
+.area{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;text-align:left;cursor:pointer;font:inherit;color:var(--ink,#16233a);transition:transform .12s,box-shadow .12s}
+.area:active{transform:scale(.98)}.area:hover{box-shadow:0 4px 14px rgba(15,40,80,.08)}
+.area b{display:block;font-size:15px}.area small{color:var(--mut);font-size:12.5px}
+.aficha{background:#eef4ff;border:1px solid #d5e2fb;border-radius:14px;padding:12px 14px;margin-bottom:10px}
+.aficha b{display:block;font-size:16px;margin-bottom:4px}.aficha small{display:block;color:#3b4b66;font-size:13px;margin-top:2px}
+.infBtns{display:grid;gap:10px;margin-top:16px}
+.infB{display:flex;align-items:center;gap:14px;width:100%;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;cursor:pointer;font:inherit;color:var(--ink);box-shadow:0 2px 10px rgba(15,40,80,.05);transition:transform .12s,box-shadow .12s}
+.infB:active{transform:scale(.985)}.infB:hover{box-shadow:0 6px 18px rgba(15,40,80,.1)}.infB:disabled{opacity:.55;cursor:wait}
+.infB .ic{font-size:30px;line-height:1}.infB b{display:block;font-size:15.5px}.infB small{color:var(--mut);font-size:12.5px}
+@media (min-width:900px){.infBtns{grid-template-columns:1fr 1fr}}
+.con{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin-bottom:8px}
+.con b{display:block;font-size:15px}.con small{color:var(--mut);font-size:12.5px;display:block}
+.con .acc{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+.con .acc a,.con .acc button{display:inline-flex;align-items:center;gap:6px;min-height:38px;padding:0 12px;border-radius:10px;border:1px solid var(--line);background:#fff;color:var(--navy);font:600 13.5px Inter,sans-serif;text-decoration:none;cursor:pointer}
+.con .acc a.tel{background:var(--ok);color:#fff;border-color:var(--ok)}
+.dbloq{border:1px solid var(--line);border-radius:12px;padding:10px;margin-top:10px;background:#fafbfc}
+.dbh{display:flex;align-items:center;gap:8px}.dbh b{flex:1;font-size:14.5px}.dbh small{color:var(--mut);font-size:12px}
+.dbh .mini{min-height:36px;background:#fff}
 </style>
 </head>
 <body>
@@ -411,10 +440,28 @@ h2{margin:16px 2px 12px}
 
 <section id="v-docs">
   <div class="otop"><h2>Panel informativo</h2><span class="tag t-ok">✓ Sin señal también</span></div>
-  <div class="seg dsec"><button class="fb on" data-d="Diario">Del día</button><button class="fb" data-d="General">Generales</button></div>
-  <div class="ofil" id="dFechaCard"><span id="dFechaTxt"></span><label class="mini dpick">📅 Otro día<input type="date" id="dFechaPick"></label><input type="hidden" id="dFecha"></div>
+  <div class="seg dsec"><button class="fb on" data-d="Diario">Del día</button><button class="fb" data-d="General">Generales</button><button class="fb" data-d="Contactos">📍 Áreas</button></div>
+  <div class="ofil" id="dFechaCard"><span id="dFechaTxt"></span><select id="dFechaSel" class="fsel" aria-label="Día"></select><input type="hidden" id="dFecha"></div>
+  <div class="chips" id="dLidF"></div>
+  <div id="contactos" style="display:none"></div>
   <div id="docs"><div class="esq"><i></i><i></i><i></i><i></i></div></div>
   <button class="fab" id="dNuevo">📷 Subir documento</button>
+</section>
+
+<section id="v-inf">
+  <button class="volver" data-volver>‹ Volver</button>
+  <h2>Informes con plantilla</h2>
+  <p class="hint" style="margin:-4px 0 12px">Salen con el mismo formato de las plantillas de Sercoing, listos para enviar.</p>
+  <label class="lbl" for="iLid">Líder</label><select id="iLid" class="fsel" style="width:100%!important;min-height:46px"></select>
+  <span class="lbl" style="margin-top:12px">Fechas</span>
+  <div class="chips" id="iRango"><button class="chip on" data-r="hoy">Hoy</button><button class="chip" data-r="semana">Últimos 7 días</button><button class="chip" data-r="otra">Elegir…</button></div>
+  <div class="row2" id="iFechas" style="display:none;margin-bottom:10px"><div><label class="lbl" for="iDesde">Desde</label><input type="date" id="iDesde"></div><div><label class="lbl" for="iHasta">Hasta</label><input type="date" id="iHasta"></div></div>
+  <div class="row2"><div><label class="lbl" for="iTurno">Turno</label><input type="text" id="iTurno" value="Turno A"></div><div><label class="lbl" for="iMand">Repuestos solicitados a</label><input type="text" id="iMand" value="Mandante"></div></div>
+  <div class="infBtns">
+    <button class="infB" id="iWord"><span class="ic">📄</span><span><b>Informe de observaciones</b><small>Word · una tabla por día con fotos y repuestos</small></span></button>
+    <button class="infB" id="iExcel"><span class="ic">📊</span><span><b>Entrega de turno</b><small>Excel · equipos con observación y fuera de servicio</small></span></button>
+  </div>
+  <div id="iMsg" style="margin-top:12px;font-weight:600"></div>
 </section>
 
 <section id="v-hist">
@@ -487,6 +534,9 @@ h2{margin:16px 2px 12px}
 <div class="sheet" id="hRep" role="dialog" aria-label="Reportar pega">
   <div class="asa"></div>
   <div class="shead"><span class="n" id="eN"></span><div><b id="eC"></b><small id="eT"></small></div><button class="x" id="eCambiar" aria-label="Cerrar">✕</button></div>
+  <div class="editAviso" id="editAviso" style="display:none">✏️ Corrigiendo un reporte ya enviado. Cambia lo que necesites; la foto es opcional.
+    <label class="lbl" for="rTag" style="margin:10px 0 4px;color:#7a5200">TAG del equipo</label><input type="text" id="rTag" autocomplete="off">
+    <span id="rTagAviso" style="display:none;margin-top:6px;font-weight:600">⚠️ Cambiar el TAG queda registrado y Oficina lo verá marcado.</span></div>
   <div class="fotos2"><label class="foto"><input type="file" id="fotoCam" accept="image/*" capture="environment">📷 Tomar foto</label><label class="foto"><input type="file" id="foto" accept="image/*">🖼️ Galería</label></div>
   <img id="prev" alt="Foto del componente"><div class="fotoOk" id="fotoOk">✓ Foto lista</div>
   <span class="lbl">Estado</span>
@@ -501,6 +551,7 @@ h2{margin:16px 2px 12px}
   <span class="lbl">Pulgadas</span>
   <div class="chips pch" id="pChips"><button data-p='1/2"'>½"</button><button data-p='3/4"'>¾"</button><button data-p='1"'>1"</button><button data-p='1.1/4"'>1.1/4"</button><button data-p='1.1/2"'>1.1/2"</button><button data-p='2"'>2"</button><button data-p='2.1/2"'>2.1/2"</button><button data-p='3"'>3"</button><button data-p='4"'>4"</button><button data-p='6"'>6"</button><button data-p='8"'>8"</button><button data-p='10"'>10"</button><button data-p="otra">Otra…</button></div>
   <input type="text" id="pulg" placeholder='Escribe la medida, ej: 1.1/2"' style="display:none;margin-top:8px">
+  <p class="hint" id="pulgMem" style="display:none;margin:6px 0 0">📏 Medida puesta de la última vez que se reportó este equipo. Cámbiala si no corresponde.</p>
   <label class="lbl" for="desc" style="margin-top:12px">Qué se hizo</label>
   <textarea id="desc"></textarea>
   <details class="repd"><summary>➕ Repuestos (opcional)</summary>
@@ -511,6 +562,29 @@ h2{margin:16px 2px 12px}
   <div id="msg"></div>
   <button class="btn" id="guardar">Enviar pega</button>
   <button id="flota" hidden></button><div id="elegida" hidden></div>
+</div>
+
+<div class="sheet" id="hCon" role="dialog" aria-label="Contacto">
+  <div class="asa"></div><h2 style="margin-top:0" id="cTitulo">Agregar información de área</h2>
+  <label class="lbl" for="cArea">Área</label><input type="text" id="cArea" list="cAreas" placeholder="Ej: Planta Filtro"><datalist id="cAreas"></datalist>
+  <div class="row2" style="margin-top:8px"><div><label class="lbl" for="cGer">Gerencia</label><input type="text" id="cGer" list="cGers" placeholder="Ej: GPLA"><datalist id="cGers"></datalist></div><div><label class="lbl" for="cUbic">Ubicación / punto de encuentro</label><input type="text" id="cUbic" placeholder="Ej: sala de control"></div></div>
+  <div class="row2" style="margin-top:8px"><div><label class="lbl" for="cCargo">Cargo</label><input type="text" id="cCargo" placeholder="Jefe de turno"></div><div><label class="lbl" for="cTurno">Turno</label><input type="text" id="cTurno" placeholder="A, B, C, D"></div></div>
+  <label class="lbl" for="cNombre" style="margin-top:8px">Nombre</label><input type="text" id="cNombre">
+  <div class="row2" style="margin-top:8px"><div><label class="lbl" for="cTel">Teléfono</label><input type="tel" id="cTel" placeholder="+56 9 …"></div><div><label class="lbl" for="cCorreo">Correo</label><input type="email" id="cCorreo"></div></div>
+  <label class="lbl" for="cNotas" style="margin-top:8px">Notas (opcional)</label><input type="text" id="cNotas" placeholder="Ej: radio canal 5, pedir permiso de trabajo">
+  <div id="cPinBox"><label class="lbl" for="cPin" style="margin-top:8px">PIN</label><input type="text" id="cPin" inputmode="numeric" autocomplete="off"></div>
+  <p id="cMsg" class="err" style="min-height:20px;margin:8px 0;font-weight:600"></p>
+  <div style="display:grid;gap:8px"><button class="btn" id="cOk">Guardar</button><button class="btn sec" id="cBorrar" style="display:none">🗑️ Borrar este contacto</button><button class="btn sec" data-cerrar>Cancelar</button></div>
+</div>
+
+<div class="sheet" id="hPega" role="dialog" aria-label="Corregir pega">
+  <div class="asa"></div><h2 style="margin-top:0">Corregir pega del plan</h2>
+  <div class="row2"><div><label class="lbl" for="pgN">N°</label><input type="text" id="pgN"></div><div><label class="lbl" for="pgL">Líder</label><select id="pgL"></select></div></div>
+  <label class="lbl" for="pgC" style="margin-top:8px">Componente</label><input type="text" id="pgC">
+  <label class="lbl" for="pgT" style="margin-top:8px">TAG</label><input type="text" id="pgT">
+  <label class="lbl" for="pgU" style="margin-top:8px">Ubicación</label><input type="text" id="pgU">
+  <p id="pgMsg" class="err" style="min-height:20px;margin:8px 0;font-weight:600"></p>
+  <div style="display:grid;gap:8px"><button class="btn" id="pgOk">Guardar</button><button class="btn sec" data-cerrar>Cancelar</button></div>
 </div>
 
 <div class="sheet" id="hDet" role="dialog" aria-label="Detalle del reporte"><div class="asa"></div><div id="detBody"></div></div>
@@ -529,6 +603,7 @@ h2{margin:16px 2px 12px}
 <div class="sheet" id="hMas" role="dialog" aria-label="Más opciones">
   <div class="asa"></div>
   <button class="op" data-ir="hist"><span class="ic">📊</span><span><b>Historial de pegas</b><small>Elegir fechas y estados · Excel para el informe</small></span></button>
+  <button class="op" data-ir="inf"><span class="ic">📄</span><span><b>Informes Word / Excel</b><small>Informe de observaciones con fotos · Entrega de turno</small></span></button>
   <button class="op" data-ir="plan"><span class="ic">📋</span><span><b>Subir plan del día</b><small>Pegar el plan y repartirlo por líder</small></span></button>
   <button class="op" id="opJef"><span class="ic">🔗</span><span><b>Link para jefatura</b><small>Solo documentos del día y avance de pegas</small></span></button>
   <button class="op" data-ir="lid"><span class="ic">👥</span><span><b>Líderes</b><small>Cambiar nombres, agregar o quitar</small></span></button>
@@ -547,7 +622,9 @@ h2{margin:16px 2px 12px}
 <div class="modal" id="mEdit"><div class="card" style="max-height:90vh;overflow-y:auto">
   <span class="lbl">Editar reporte</span>
   <p id="eTit" style="margin:0 0 10px;color:var(--mut)"></p>
-  <label class="lbl" for="eEst">Estado</label>
+  <label class="lbl" for="eTag">TAG</label><input type="text" id="eTag">
+  <p class="hint" id="eTagAviso" style="display:none;color:#a86f00;margin:4px 0 0">⚠️ Cambiar el TAG queda registrado y se avisa en el reporte.</p>
+  <label class="lbl" for="eEst" style="margin-top:10px">Estado</label>
   <select id="eEst"><option>Operativo</option><option>Operativo con observación</option><option>Fuera de servicio</option><option>No realizada</option><option>Quiebre de programa</option></select>
   <label class="lbl" for="ePulg" style="margin-top:10px">Pulgadas</label><input type="text" id="ePulg">
   <label class="lbl" for="eDesc" style="margin-top:10px">Qué se hizo</label><textarea id="eDesc"></textarea>
@@ -564,14 +641,17 @@ h2{margin:16px 2px 12px}
 </div></div>
 
 <div class="sheet" id="mDoc" role="dialog" aria-label="Subir documento">
-  <div class="asa"></div><h2 style="margin-top:0">Subir documento</h2>
+  <div class="asa"></div><h2 style="margin-top:0" id="dTitulo">Subir documento</h2>
   <span class="lbl">¿Qué es?</span>
-  <div class="tipos" id="dTipos"><button data-c="ART" class="on">ART</button><button data-c="Check list">Check list</button><button data-c="Charla fin de semana">Charla</button><button data-c="Aprendizajes de la semana">Aprendizajes</button><button data-c="Procedimiento">Procedimiento</button><button data-c="Otro">Otro</button></div>
+  <div class="tipos" id="dTipos"><button data-c="ART" class="on">ART</button><button data-c="Check list">Check list</button><button data-c="R006 charla">R006 charla</button><button data-c="Charla fin de semana">Charla</button><button data-c="Cuidado de manos">Cuidado de manos</button><button data-c="Inspección de EPP">Inspección EPP</button><button data-c="Aprendizajes de la semana">Aprendizajes</button><button data-c="Procedimiento">Procedimiento</button><button data-c="Otro">Otro</button></div>
   <span class="lbl">¿Dónde va?</span>
   <div class="seg" id="dDonde"><button data-s="Diario" class="on">📅 Del día</button><button data-s="General">📁 General</button></div>
-  <select id="dCat" hidden><option>ART</option><option>Check list</option><option>Aprendizajes de la semana</option><option>Charla fin de semana</option><option>Procedimiento</option><option>Otro</option></select>
-  <div class="fotos2" style="margin-top:12px"><label class="foto"><input type="file" id="dCam" accept="image/*" capture="environment">📷 Sacar foto</label><label class="foto"><input type="file" id="dGal" accept="image/*" multiple>🖼️ Galería</label></div>
-  <div class="dpags" id="dPags"></div>
+  <div id="dLidBox"><span class="lbl">Líder</span>
+  <div class="chips" id="dLid"></div></div>
+  <select id="dCat" hidden><option>ART</option><option>Check list</option><option>R006 charla</option><option>Aprendizajes de la semana</option><option>Charla fin de semana</option><option>Cuidado de manos</option><option>Inspección de EPP</option><option>Procedimiento</option><option>Otro</option></select>
+  <p class="hint" style="margin:10px 0 0">Marca uno o varios tipos y saca la foto de cada uno.</p>
+  <input type="file" id="dCam" accept="image/*" capture="environment" hidden><input type="file" id="dGal" accept="image/*" multiple hidden>
+  <div id="dPags"></div>
   <label class="chk" style="margin-top:8px"><input type="checkbox" id="dScan" checked> ✨ Modo escáner (hoja blanca y letra nítida)</label>
   <div class="dauto"><span>📄 <b id="dTitTxt"></b></span><button class="mini" id="dEditar">Cambiar</button></div>
   <div id="dMasBox" style="display:none">
@@ -586,6 +666,15 @@ h2{margin:16px 2px 12px}
   <p id="dMsg" class="err" style="min-height:20px;margin:8px 0;font-weight:600"></p>
   <div style="display:grid;gap:8px"><button class="btn" id="dOk">Subir</button><button class="btn sec" id="dCancel">Cancelar</button></div>
 </div>
+
+<div class="modal" id="mPulg"><div class="card" style="text-align:center">
+  <div style="font-size:34px;line-height:1;margin:4px 0 8px">📏</div>
+  <span class="lbl" style="font-size:17px">¿Sin pulgadas?</span>
+  <p class="hint" id="mpComp" style="margin:0 0 4px;font-weight:600"></p>
+  <p class="hint" style="margin:0 0 12px">Toca la medida para agregarla y enviar, o sigue sin ella.</p>
+  <div class="chips pch" id="mpChips" style="justify-content:center;margin-bottom:12px"><button data-p='1/2"'>½"</button><button data-p='3/4"'>¾"</button><button data-p='1"'>1"</button><button data-p='1.1/4"'>1.1/4"</button><button data-p='1.1/2"'>1.1/2"</button><button data-p='2"'>2"</button><button data-p='2.1/2"'>2.1/2"</button><button data-p='3"'>3"</button><button data-p='4"'>4"</button><button data-p='6"'>6"</button><button data-p='8"'>8"</button><button data-p='10"'>10"</button></div>
+  <div style="display:grid;gap:8px"><button class="btn sec" id="mpSeguir">Seguir sin pulgadas</button><button class="btn sec" id="mpVolver" style="border:0;background:none;box-shadow:none">Volver al reporte</button></div>
+</div></div>
 
 <div class="modal" id="mSalir"><div class="card" style="text-align:center">
   <div style="font-size:38px;line-height:1;margin:4px 0 8px">🚪</div>
@@ -620,6 +709,186 @@ h2{margin:16px 2px 12px}
 </div></div>
 
 <script>
+// ---------- Informes con plantilla: Word "Informe de observaciones" (con fotos) y Excel "Entrega de turno" ----------
+// Se arman en el mismo celular/PC con las plantillas de Sercoing guardadas junto a la app (carpeta plantillas de GitHub).
+const INF = (() => {
+  const PAGES = 'https://alexisjsom12-rgb.github.io/red-humeda/';
+  // Una plantilla general para todos. Si un líder necesita la suya, se sube el archivo a "plantillas" y se agrega aquí:
+  //   porLider: { 'Juan Pérez': { word: 'plantillas/informe_juan.docx' } }
+  const PLANTILLAS = { word: 'plantillas/informe_observaciones.docx', excel: 'plantillas/entrega_turno.xlsx', porLider: {} };
+  const W = 'http://schemas.openxmlformats.org/wordprocessingml/2006/main';
+  const WP = 'http://schemas.openxmlformats.org/drawingml/2006/wordprocessingDrawing';
+  const A = 'http://schemas.openxmlformats.org/drawingml/2006/main';
+  const R = 'http://schemas.openxmlformats.org/officeDocument/2006/relationships';
+  const XML = 'http://www.w3.org/XML/1998/namespace';
+  const DIAS = ['Domingo', 'Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado'];
+  const FS = 'Fuera de servicio', OB = 'Operativo con observación', OK = 'Operativo';
+  const SIGLA = { [OB]: 'OPO', [FS]: 'FS', 'No realizada': 'NR', 'Quiebre de programa': 'QP' };
+  const base = () => (typeof EN_GOOGLE !== 'undefined' && EN_GOOGLE) ? PAGES : '';
+  const fNum = f => { const [d, m, y] = String(f).split('-').map(Number); return y * 10000 + m * 100 + d; };
+  const serial = f => { const [d, m, y] = String(f).split('-').map(Number); return Math.round((Date.UTC(y, m - 1, d) - Date.UTC(1899, 11, 30)) / 864e5); };
+  const diaSem = f => { const [d, m, y] = String(f).split('-').map(Number); return DIAS[new Date(y, m - 1, d).getDay()]; };
+  const xe = v => String(v).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+  const may = v => String(v || '').toUpperCase();
+
+  function cargarZip() {
+    if (typeof JSZip !== 'undefined') return Promise.resolve();
+    return new Promise((ok, mal) => { const s = document.createElement('script'); s.src = base() + 'jszip.min.js';
+      s.onload = ok; s.onerror = () => mal(new Error('No se pudo cargar el armador de archivos')); document.head.appendChild(s); });
+  }
+  async function plantilla(tipo, lider) {
+    await cargarZip();
+    const ruta = (PLANTILLAS.porLider[lider] || {})[tipo] || PLANTILLAS[tipo];
+    const r = await fetch(base() + ruta, { cache: 'no-cache' }).catch(() => null) || await fetch(base() + ruta);
+    if (!r.ok) throw new Error('No encontré la plantilla ' + ruta);
+    return JSZip.loadAsync(await r.arrayBuffer());
+  }
+
+  // ---------- Excel: equipos con observación / fuera de servicio (último estado de cada equipo) ----------
+  function filasExcel(filas) {
+    const ult = {};
+    filas.slice().sort((a, b) => fNum(a.f) - fNum(b.f)).forEach(p => ult[p.t || (p.n + '|' + p.c)] = p);
+    return Object.values(ult).filter(p => p.e === OB || p.e === FS)
+      .sort((a, b) => (a.e === FS ? 0 : 1) - (b.e === FS ? 0 : 1) || fNum(a.f) - fNum(b.f) || String(a.a).localeCompare(String(b.a)));
+  }
+  async function excel(filas, op) {
+    const z = await plantilla('excel', op.lider), lista = filasExcel(filas);
+    let hoja = await z.file('xl/worksheets/sheet1.xml').async('string');
+    let tabla = await z.file('xl/tables/table1.xml').async('string');
+    const celda = (ref, s, v, num) => v === '' || v == null ? `<c r="${ref}" s="${s}"/>`
+      : num ? `<c r="${ref}" s="${s}"><v>${v}</v></c>` : `<c r="${ref}" s="${s}" t="inlineStr"><is><t xml:space="preserve">${xe(v)}</t></is></c>`;
+    hoja = hoja.replace(/<row [^>]*\br="(?:[7-9]|[1-9]\d{1,3})"[^>]*?(?:\/>|>[\s\S]*?<\/row>)/g, '');   // fuera las filas de ejemplo
+    const nuevas = lista.map((p, i) => { const r = 7 + i, fo = String(p.folio || '').trim(), num = /^\d+$/.test(fo);
+      return `<row r="${r}" spans="1:10" ht="30" customHeight="1">` + celda('A' + r, 14, i + 1, 1) + celda('B' + r, 29, SIGLA[p.e] || '')
+        + celda('C' + r, 21, serial(p.f), 1) + celda('D' + r, 19, may(p.c)) + celda('E' + r, 19, p.g || '') + celda('F' + r, 23, p.a || '')
+        + celda('G' + r, 23, may(p.u)) + celda('H' + r, 23, num ? Number(fo) : fo, num) + celda('I' + r, 27, may(p.o)) + '</row>'; }).join('');
+    const fin = 6 + Math.max(1, lista.length);
+    hoja = hoja.replace('</sheetData>', nuevas + '</sheetData>').replace(/<dimension ref="[^"]*"/, `<dimension ref="A1:J${fin}"`)
+      .replace(/sqref="A7:I\d+"/g, `sqref="A7:I${fin}"`);
+    tabla = tabla.replace(/ref="C6:I\d+"/g, `ref="C6:I${fin}"`);
+    z.file('xl/worksheets/sheet1.xml', hoja); z.file('xl/tables/table1.xml', tabla);
+    return { blob: await z.generateAsync({ type: op.tipo || 'blob', mimeType: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', compression: 'DEFLATE' }), total: lista.length };
+  }
+
+  // ---------- Word: una tabla por día y área, solo observación / fuera de servicio, con foto; nota de operativas; repuestos ----------
+  const hijos = (el, n) => Array.from(el.childNodes).filter(x => x.nodeType === 1 && x.namespaceURI === W && x.localName === n);
+  function textoRun(r, t) {
+    Array.from(r.childNodes).forEach(x => { if (!(x.nodeType === 1 && x.localName === 'rPr')) r.removeChild(x); });
+    const e = r.ownerDocument.createElementNS(W, 'w:t'); e.setAttributeNS(XML, 'xml:space', 'preserve'); e.appendChild(r.ownerDocument.createTextNode(t)); r.appendChild(e);
+  }
+  function celdaTexto(tc, textos) {   // textos: por párrafo, por run (respeta el formato de la plantilla)
+    hijos(tc, 'p').forEach((p, i) => {
+      if (i >= textos.length) { p.parentNode.removeChild(p); return; }
+      hijos(p, 'r').forEach((r, j) => textoRun(r, textos[i][j] != null ? String(textos[i][j]) : ''));
+    });
+  }
+  function ponerTitulo(p, t) {
+    const rs = hijos(p, 'r');
+    if (!rs.length) { const r = p.ownerDocument.createElementNS(W, 'w:r'); p.appendChild(r); textoRun(r, t); return; }
+    rs.forEach((r, i) => textoRun(r, i ? '' : t));
+  }
+  const textoDe = el => (el.textContent || '').trim();
+  const repTexto = s => { let t = String(s || '').trim().replace(/^se\s+solicita(n)?\s+(a\s+(el\s+)?mandante\s*)?/i, '').replace(/\.\s*$/, ''); return t ? t[0].toUpperCase() + t.slice(1) : ''; };
+
+  async function word(filas, op) {
+    const z = await plantilla('word', op.lider);
+    const doc = new DOMParser().parseFromString(await z.file('word/document.xml').async('string'), 'application/xml');
+    const rels = new DOMParser().parseFromString(await z.file('word/_rels/document.xml.rels').async('string'), 'application/xml');
+    const body = doc.getElementsByTagNameNS(W, 'body')[0];
+    const tablas = hijos(body, 'tbl'), parr = hijos(body, 'p');
+    const ancla = parr.find(p => /REPUESTOS SOLICITADOS/i.test(textoDe(p)));
+    const repTbl = tablas[tablas.length - 1];
+    const proto = tablas[1].cloneNode(true);                       // tabla de un día: encabezado, conteos, columnas, fila de pega
+    const notaProto = hijos(tablas[2], 'tr').slice(-1)[0].cloneNode(true);
+    const repFila = hijos(repTbl, 'tr')[1].cloneNode(true);
+    const ext = proto.getElementsByTagNameNS(WP, 'extent')[0];
+    const ratio = ext ? Number(ext.getAttribute('cx')) / Number(ext.getAttribute('cy')) : 4 / 3;
+    const dibujo = proto.getElementsByTagNameNS(W, 'drawing')[0];
+    const dibujoProto = dibujo ? dibujo.cloneNode(true) : null;
+
+    const fs = filas.map(x => x.f).sort((a, b) => fNum(a) - fNum(b));
+    const desde = op.desde || fs[0] || '', hasta = op.hasta || fs[fs.length - 1] || '';
+    ponerTitulo(parr[1], `Sercoing  ·  ${op.turno || 'Turno A'}  ·  ${op.lider || 'Todos los líderes'}  ·  ${desde === hasta ? desde : desde + ' al ' + hasta}`);
+    tablas.slice(0, -1).forEach(t => body.removeChild(t));         // fuera las tablas de ejemplo
+    hijos(body, 'p').forEach(p => { if (p === ancla || p === parr[0] || p === parr[1]) return;
+      if (!textoDe(p) && !p.getElementsByTagNameNS(W, 'drawing').length && (p.compareDocumentPosition(ancla) & 4)) body.removeChild(p); });
+
+    // agrupar por día y área
+    const grupos = [], idx = {};
+    filas.slice().sort((a, b) => fNum(a.f) - fNum(b.f) || String(a.a).localeCompare(String(b.a)) || String(a.n).localeCompare(String(b.n), 'es', { numeric: true }))
+      .forEach(x => { const k = x.f + '|' + (x.a || ''); if (!(k in idx)) { idx[k] = grupos.length; grupos.push({ f: x.f, a: x.a || '', l: [] }); } grupos[idx[k]].l.push(x); });
+
+    let nFoto = 0; const nuevasRels = [];
+    for (const g of grupos) {
+      const tbl = proto.cloneNode(true), filasT = hijos(tbl, 'tr');
+      body.insertBefore(tbl, ancla); body.insertBefore(doc.createElementNS(W, 'w:p'), ancla);
+      const hechas = g.l.filter(x => x.e !== 'No realizada' && x.e !== 'Quiebre de programa');
+      const op_ = g.l.filter(x => x.e === OK), ob = g.l.filter(x => x.e === OB), fsL = g.l.filter(x => x.e === FS);
+      celdaTexto(hijos(filasT[0], 'tc')[0], [[`${g.a}      ${diaSem(g.f)} ${g.f}`]]);
+      celdaTexto(hijos(filasT[1], 'tc')[0], [[`Pegas realizadas: ${hechas.length}    Operativas: ${op_.length}    Con observación: ${ob.length}    Fuera de servicio: ${fsL.length}`]]);
+      const filaProto = filasT[3].cloneNode(true);
+      filasT.slice(3).forEach(tr => tbl.removeChild(tr));
+      if (!fsL.length && !ob.length) tbl.removeChild(filasT[2]);   // sin observaciones: sin encabezado de columnas
+      for (const x of fsL.concat(ob)) {                          // primero fuera de servicio, luego con observación
+        const tr = filaProto.cloneNode(true); tbl.appendChild(tr); const c = hijos(tr, 'tc');
+        celdaTexto(c[0], [[x.n]]);
+        celdaTexto(c[1], [[x.c], [x.t]]);
+        celdaTexto(c[2], [[(x.e === FS ? 'Fuera de servicio' : 'O/obs') + ' / ', x.o || '']].concat(x.rps ? [['Repuesto solicitado: ', x.rps]] : []));
+        celdaTexto(c[3], [[x.folio || '']]);
+        Array.from(c[4].getElementsByTagNameNS(W, 'drawing')).forEach(d => { const r = d.parentNode; r.removeChild(d); });
+        const b64 = x.mini && op.foto ? await op.foto(x.mini, ratio) : null;
+        if (b64 && dibujoProto) {
+          nFoto++; const rid = 'rIdFoto' + nFoto, nom = 'media/foto' + nFoto + '.jpg';
+          z.file('word/' + nom, b64, { base64: true }); nuevasRels.push([rid, nom]);
+          const d = dibujoProto.cloneNode(true); const blip = d.getElementsByTagNameNS(A, 'blip')[0]; blip.setAttributeNS(R, 'r:embed', rid);
+          const p0 = hijos(c[4], 'p')[0]; const run = doc.createElementNS(W, 'w:r'); run.appendChild(d); p0.appendChild(run);
+        }
+      }
+      if (op_.length) {
+        const tr = notaProto.cloneNode(true); tbl.appendChild(tr);
+        const ns = op_.map(x => x.n).join(', ');
+        celdaTexto(hijos(tr, 'tc')[0], [['Nota: ', op_.length === 1 ? `1 equipo quedó operativo sin observaciones (pega ${ns}).` : `${op_.length} equipos quedaron operativos sin observaciones (pegas ${ns}).`]]);
+      }
+    }
+    // repuestos solicitados
+    hijos(repTbl, 'tr').slice(1).forEach(tr => repTbl.removeChild(tr));
+    const conRep = filas.filter(x => String(x.rps || '').trim()).sort((a, b) => fNum(a.f) - fNum(b.f) || String(a.n).localeCompare(String(b.n), 'es', { numeric: true }));
+    conRep.forEach((x, i) => {
+      const tr = repFila.cloneNode(true); repTbl.appendChild(tr); const c = hijos(tr, 'tc');
+      celdaTexto(c[0], [[x.n]]); celdaTexto(c[1], [[x.a || '']]);
+      const runs = []; hijos(c[2], 'p').forEach(p => hijos(p, 'r').forEach(r => runs.push(r)));
+      runs.forEach((r, j) => textoRun(r, j === 0 ? x.c : j === 1 ? (x.e === FS ? 'Fuera de servicio.' : x.e === OB ? 'Operativo c/ obs.' : x.e + '.') : ''));
+      celdaTexto(c[3], [[repTexto(x.rps)]]); celdaTexto(c[4], [[op.mandante || 'Mandante']]); celdaTexto(c[5], [[x.f]]); celdaTexto(c[6], [[x.folio || '']]);
+    });
+    if (!conRep.length) { const tr = repFila.cloneNode(true); repTbl.appendChild(tr); hijos(tr, 'tc').forEach((c, i) => celdaTexto(c, [[i === 2 ? 'Sin repuestos solicitados' : '']])); }
+
+    // ids únicos para Word (sin esto puede pedir "reparar")
+    let id = 100; Array.from(doc.getElementsByTagNameNS(WP, 'docPr')).forEach(e => e.setAttribute('id', String(id++)));
+    Array.from(doc.getElementsByTagNameNS(W, 'p')).concat(Array.from(doc.getElementsByTagNameNS(W, 'tr'))).forEach(e => {
+      ['paraId', 'textId'].forEach(a => { const at = Array.from(e.attributes).find(x => x.localName === a); if (at) e.removeAttributeNode(at); }); });
+    const relRoot = rels.documentElement;
+    nuevasRels.forEach(([rid, nom]) => { const e = rels.createElementNS(relRoot.namespaceURI, 'Relationship'); e.setAttribute('Id', rid);
+      e.setAttribute('Type', 'http://schemas.openxmlformats.org/officeDocument/2006/relationships/image'); e.setAttribute('Target', nom); relRoot.appendChild(e); });
+    z.file('word/document.xml', new XMLSerializer().serializeToString(doc));
+    z.file('word/_rels/document.xml.rels', new XMLSerializer().serializeToString(rels));
+    let ct = await z.file('[Content_Types].xml').async('string');
+    if (!/Extension="jpg"/i.test(ct)) { ct = ct.replace('<Default ', '<Default Extension="jpg" ContentType="image/jpeg"/><Default '); z.file('[Content_Types].xml', ct); }
+    return { blob: await z.generateAsync({ type: op.tipo || 'blob', mimeType: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document', compression: 'DEFLATE' }),
+             dias: grupos.length, obs: filas.filter(x => x.e === OB || x.e === FS).length, fotos: nFoto };
+  }
+  // foto chica recortada a la medida del recuadro de la plantilla (en el navegador)
+  function recortar(src, ratio) {
+    return new Promise(ok => { const img = new Image(); img.onload = () => {
+      let w = img.naturalWidth, h = img.naturalHeight, sx = 0, sy = 0;
+      if (w / h > ratio) { const nw = h * ratio; sx = (w - nw) / 2; w = nw; } else { const nh = w / ratio; sy = (h - nh) / 2; h = nh; }
+      const c = document.createElement('canvas'); c.width = Math.round(w); c.height = Math.round(h);
+      c.getContext('2d').drawImage(img, sx, sy, w, h, 0, 0, c.width, c.height);
+      ok(c.toDataURL('image/jpeg', .88).split(',')[1]); }; img.onerror = () => ok(null); img.src = src; });
+  }
+  return { word, excel, recortar, filasExcel, PLANTILLAS };
+})();
+</script>
+<script>
 {
 const $ = id => document.getElementById(id);
 const EST = {ok:'Operativo', obs:'Operativo con observación', fs:'Fuera de servicio', nr:'No realizada', qp:'Quiebre de programa'};
@@ -627,7 +896,7 @@ const COD = t => Object.keys(EST).find(k => EST[k] === t) || 'ok';
 const CORTO = {ok:'OK', obs:'Obs', fs:'FS', nr:'NR', qp:'QP'};
 const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 // Tiempo máximo de espera por acción (ms). Si no hay respuesta, se trata como "sin señal".
-const ESPERA = {getInit:12000, getOficina:15000, saveReport:30000, marcarGuia:12000, editarReporte:15000, cargarPlan:30000, exportarExcel:90000, getDocs:15000, getHistorial:25000, getJefatura:20000, getDocsCelular:20000, actualizarHistorial:120000, guardarLideres:20000, subirDoc:120000, borrarDoc:15000};
+const ESPERA = {getInit:12000, getOficina:15000, saveReport:30000, marcarGuia:12000, editarReporte:15000, cargarPlan:30000, exportarExcel:90000, getDocs:15000, getReporte:15000, cambiarFoto:60000, editarPega:20000, borrarPega:20000, quitarRepetidas:30000, editarDoc:90000, getDocsFechas:15000, getContactos:15000, guardarContacto:15000, borrarContacto:15000, getInforme:90000, getHistorial:25000, getJefatura:20000, getDocsCelular:20000, actualizarHistorial:120000, guardarLideres:20000, subirDoc:120000, borrarDoc:15000};
 let sinRed = false;
 // EN_GOOGLE: abierta desde el link de Apps Script. Si no, es la app instalada y habla con la API (config.js)
 const EN_GOOGLE = !!(window.google && google.script && google.script.run);
@@ -651,6 +920,7 @@ const ESQ = '<div class="esq"><i></i><i></i><i></i><i></i></div>';
 const msg = (t, c) => { $('msg').textContent = t; $('msg').className = c || ''; if (c === 'err' && window.innerWidth < 900 && typeof toast === 'function') toast('⚠️ ' + t, 'err'); };
 
 let docsL = [], pags = [];
+let repEdit = null, docEdit = null, docQuitar = [], dLider = '', conEdit = null;
 let lideres = [], dSec = 'Diario', recien = null, planGuardado = '', tFiltro = 'pend', vistaMain = 'terreno';
 let plan = [], fecha = '', estados = {}, ofi = null, sel = null, est = null, foto = null, mini = null, filtro = 'pend', vista = 'terreno';
 
@@ -766,17 +1036,74 @@ function textoStd(c) {
 }
 // "Válvula Mariposa N°04A" -> "Válvula Mariposa"
 function nombreComp(c) { return String(c || '').replace(/\s*N\s*[°º]\s*\S+/gi, '').replace(/\s+/g, ' ').trim() || 'Componente'; }
-let autoDesc = '';
+let autoDesc = '', pulgTag = {}, sinPulgOk = false;
+try { pulgTag = JSON.parse(localStorage.getItem('rh_pulg') || '{}'); } catch (e) {}
+// componentes donde la medida importa (si falta, se recuerda al enviar, sin obligar)
+const llevaPulg = c => /v[aá]lvula|hidrante|grifo|bifurca|monitor|manguera|pit[oó]n|siames|uni[oó]n|check|retenci|coplas?\b|boquilla/i.test(String(c || ''));
 function autoTexto() {
   const d = $('desc'), p = plan.find(x => x.k === sel);
   const noHecho = est === 'nr' || est === 'qp';
-  const nuevo = (!p || noHecho) ? '' : nombreComp(p.c) + ': ' + textoStd(p.c);
+  const pu = $('pulg').value.trim();
+  const nuevo = (!p || noHecho) ? '' : nombreComp(p.c) + (pu ? ' de (' + pu + ')' : '') + ': ' + textoStd(p.c);
+  if (repEdit) {                                    // corrigiendo: solo pone o cambia la medida dentro del texto
+    if (pu && /^[^:]+:/.test(d.value)) d.value = d.value.replace(/^([^:]*?)(\s+de\s+\([^)]*\))?:/, (m, a) => a + ' de (' + pu + '):');
+    return;
+  }
   if (d.value.trim() === '' || d.value === autoDesc) { d.value = nuevo; autoDesc = nuevo; }
 }
-$('pegas').addEventListener('click', e => { const b = e.target.closest('.pega'); if (!b) return;
-  if (sel !== b.dataset.k) { sel = b.dataset.k; autoDesc = ''; $('desc').value = ''; }
+const EST_INV = {}; Object.keys(EST).forEach(k => EST_INV[EST[k]] = k);
+function resetForm() {
+  est = null; foto = null; mini = null; ['obs','rep','rpc','rps','pulg','desc'].forEach(i => $(i).value = ''); autoDesc = '';
+  $('foto').value = ''; $('fotoCam').value = ''; $('prev').style.display = 'none'; $('fotoOk').style.display = 'none';
+  document.querySelectorAll('.eb').forEach(x => x.classList.remove('sel')); $('pulg').style.display = 'none'; pintarPulg(); pintarObs(); msg('');
+}
+function modoEdicion(on) { $('editAviso').style.display = on ? 'block' : 'none'; if (!on) repEdit = null; }
+$('pegas').addEventListener('click', async e => { const b = e.target.closest('.pega'); if (!b) return;
+  const k = b.dataset.k, p = plan.find(x => x.k === k);
+  const enCola = cola.some(r => KEY(r.n, r.t) === k);
+  if (estados[k] && !enCola) {                       // ya enviada: se abre para corregir el texto
+    sel = k; resetForm(); modoEdicion(true); repEdit = {cargando: true}; pintarPegas(); abrirHoja('hRep');
+    $('guardar').textContent = 'Guardar cambios'; msg('Cargando el reporte enviado…');
+    try {
+      const r = await call('getReporte', p.n, p.t, fecha); if (sel !== k) return;
+      repEdit = r; est = EST_INV[r.e] || null;
+      document.querySelectorAll('.eb').forEach(x => x.classList.toggle('sel', x.dataset.v === est));
+      $('obs').value = r.o || ''; $('pulg').value = r.pulg || ''; $('desc').value = r.desc || ''; autoDesc = r.desc || '';
+      $('rep').value = r.rp || ''; $('rpc').value = r.rpc || ''; $('rps').value = r.rps || ''; $('rTag').value = r.t || ''; $('rTagAviso').style.display = 'none';
+      if (r.mini) { $('prev').src = r.mini; $('prev').style.display = 'block'; }
+      pintarPulg(); pintarObs(); msg(r.guia ? 'Esta pega ya tiene guía hecha: Oficina verá que fue corregida.' : '');
+    } catch (x) { msg(navigator.onLine ? 'No se pudo cargar el reporte: ' + x.message : 'Para corregir un reporte ya enviado necesitas señal.', 'err'); repEdit = null; }
+    return;
+  }
+  if (repEdit) { modoEdicion(false); resetForm(); }
+  if (enCola) toast('📦 Esta pega está guardada en el celular, se enviará al volver la señal');
+  if (sel !== k) { sel = k; autoDesc = ''; $('desc').value = ''; $('pulg').value = pulgTag[p.t] || ''; $('pulg').style.display = 'none'; pintarPulg(); }
   pintarPegas(); autoTexto(); abrirHoja('hRep'); });
-$('eCambiar').onclick = () => cerrarHoja('hRep');
+async function guardarCorreccion() {
+  const tec = $('tec').value.trim(), o = $('obs').value.trim();
+  if (!repEdit || !repEdit.id) return msg('Espera que cargue el reporte', 'err');
+  if (!tec) return msg('Escribe tu nombre', 'err');
+  if (!est) return msg('Elige el estado', 'err');
+  if (est !== 'ok' && !o) return msg('Escribe la observación', 'err');
+  const tag = $('rTag').value.trim();
+  if (!tag) return msg('El TAG no puede quedar vacío', 'err');
+  if (tag !== repEdit.t && !confirm(`¿Cambiar el TAG de ${repEdit.t} a ${tag}? Queda registrado el cambio.`)) return;
+  $('guardar').disabled = true; msg('Guardando cambios…');
+  try {
+    await call('editarReporte', repEdit.id, {estado: EST[est], obs: o, pulg: $('pulg').value.trim(), desc: $('desc').value.trim(), rp: $('rep').value.trim(), rpc: $('rpc').value.trim(), rps: $('rps').value.trim(), tag: tag, quien: tec + ' (terreno)'});
+    if ($('pulg').value.trim()) { pulgTag[tag] = $('pulg').value.trim(); try { localStorage.setItem('rh_pulg', JSON.stringify(pulgTag)); } catch (e) {} }
+    if (foto) await call('cambiarFoto', repEdit.id, foto, mini, tec + ' (terreno)');
+    estados[sel] = EST[est];
+    const n = sel.split('|')[0]; modoEdicion(false); resetForm(); sel = null; cerrarHoja('hRep'); pintarPegas();
+    toast(`✅ Pega ${n} corregida`, 'ok');
+  } catch (x) { msg('No se pudo guardar: ' + x.message, 'err'); }
+  $('guardar').disabled = false;
+}
+$('mpChips').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return;
+  $('pulg').value = b.dataset.p; pintarPulg(); autoTexto(); $('mPulg').classList.remove('on'); $('guardar').click(); });
+$('mpSeguir').onclick = () => { sinPulgOk = true; $('mPulg').classList.remove('on'); $('guardar').click(); };
+$('mpVolver').onclick = () => $('mPulg').classList.remove('on');
+$('eCambiar').onclick = () => { cerrarHoja('hRep'); if (repEdit) { modoEdicion(false); resetForm(); sel = null; pintarPegas(); } };
 function pintarObs() { $('obsBox').style.display = est && est !== 'ok' ? 'block' : 'none'; }
 // pulgadas con un toque
 function pintarPulg() {
@@ -784,11 +1111,14 @@ function pintarPulg() {
   document.querySelectorAll('#pChips button').forEach(b => { const on = b.dataset.p !== 'otra' && b.dataset.p === v; if (on) hay = true; b.classList.toggle('on', on); });
   const otra = !!v && !hay; document.querySelector('#pChips [data-p=otra]').classList.toggle('on', otra || $('pulg').style.display === 'block');
   if (otra) $('pulg').style.display = 'block';
+  const p = sel && plan.find(x => x.k === sel);
+  $('pulgMem').style.display = p && v && pulgTag[p.t] === v && !repEdit ? 'block' : 'none';
 }
 $('pChips').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return;
   if (b.dataset.p === 'otra') { $('pulg').style.display = 'block'; if (document.querySelector('#pChips button.on:not([data-p=otra])')) $('pulg').value = ''; pintarPulg(); $('pulg').focus(); return; }
-  $('pulg').value = $('pulg').value === b.dataset.p ? '' : b.dataset.p; $('pulg').style.display = 'none'; pintarPulg(); });
-$('pulg').addEventListener('input', pintarPulg);
+  $('pulg').value = $('pulg').value === b.dataset.p ? '' : b.dataset.p; $('pulg').style.display = 'none'; pintarPulg(); autoTexto(); });
+$('pulg').addEventListener('input', () => { pintarPulg(); autoTexto(); });
+$('rTag').addEventListener('input', () => { $('rTagAviso').style.display = repEdit && repEdit.t && $('rTag').value.trim() !== repEdit.t ? 'block' : 'none'; });
 document.querySelectorAll('.eb').forEach(b => b.onclick = () => { est = b.dataset.v; try { navigator.vibrate && navigator.vibrate(15); } catch (e) {} document.querySelectorAll('.eb').forEach(x => x.classList.toggle('sel', x === b)); autoTexto(); pintarObs(); });
 
 function achicar(img, max, q) {
@@ -806,6 +1136,7 @@ $('foto').addEventListener('change', e => {
 });
 
 $('guardar').onclick = async () => {
+  if (repEdit) return guardarCorreccion();
   const o = $('obs').value.trim(), tec = $('tec').value.trim();
   if (!tec) return msg('Escribe tu nombre', 'err');
   if (!sel) return msg('Elige la pega', 'err');
@@ -813,6 +1144,11 @@ $('guardar').onclick = async () => {
   if (!est) return msg('Elige el estado', 'err');
   if (est !== 'ok' && !o) return msg('Escribe la observación', 'err');
   const p = plan.find(x => x.k === sel);
+  if (!$('pulg').value.trim() && !sinPulgOk && llevaPulg(p.c) && est !== 'nr' && est !== 'qp') {
+    $('mpComp').textContent = p.c + (p.t ? ' · ' + p.t : ''); $('mPulg').classList.add('on'); return;
+  }
+  sinPulgOk = false;
+  if ($('pulg').value.trim()) { pulgTag[p.t] = $('pulg').value.trim(); try { localStorage.setItem('rh_pulg', JSON.stringify(pulgTag)); } catch (e) {} }
   const d = {uid:uid(), n:p.n, c:p.c, t:p.t, u:p.u, g:p.g, a:p.a, act:p.act, raw:p.raw, lider:p.l || '', fecha, foto, mini, estado:EST[est], obs:o,
     pulg:$('pulg').value.trim(), desc:$('desc').value.trim(), rp:$('rep').value.trim(), rpc:$('rpc').value.trim(), rps:$('rps').value.trim(), tec};
   const limpiar = t => { msg(t, 'ok'); sel = null; est = null; foto = null; mini = null; ['obs','rep','rpc','rps','pulg','desc'].forEach(i => $(i).value = ''); autoDesc = ''; $('foto').value = ''; $('prev').style.display = 'none'; $('fotoOk').style.display = 'none'; document.querySelectorAll('.eb').forEach(x => x.classList.remove('sel')); $('guardar').disabled = false; $('pulg').style.display = 'none'; pintarPulg(); pintarObs(); };
@@ -895,7 +1231,7 @@ function pintarOficina() {
   document.querySelectorAll('.kpi[data-k]').forEach(k => k.classList.toggle('on', k.dataset.k === fe));
   $('reps').innerHTML = l.length ? '<div class="lista">' + l.map(r => { const c = COD(r.e); return `<button class="ritem" data-det="${esc(r.id)}">
     ${r.mini ? `<img src="${r.mini}" alt="">` : '<span class="ph">📷</span>'}
-    <span class="tx"><b>${esc(r.n)} · ${esc(r.c)}</b><small>${esc(r.tec)}${r.lider ? ' · ' + esc(r.lider) : ''} · ${esc(String(r.hora).slice(-5))}${r.o ? ' · ' + esc(r.o) : ''}</small></span>
+    <span class="tx"><b>${esc(r.n)} · ${esc(r.c)}</b><small>${r.tagOrig ? '⚠️ TAG cambiado · ' : ''}${esc(r.tec)}${r.lider ? ' · ' + esc(r.lider) : ''}${r.o ? ' · ' + esc(r.o) : ''}</small></span>
     <span class="tag t-${c}">${esc(c === 'obs' ? 'Observación' : r.e)}</span>${r.guia ? '<span class="gok" title="Guía hecha">✓</span>' : ''}</button>`; }).join('') + '</div>'
     : `<p class="vacio"><span class="ico">${filtro === 'pend' && !nf ? '🎉' : '🗂️'}</span>${filtro === 'hecha' ? 'Aún no hay guías marcadas como hechas.' : filtro === 'pend' && !nf ? 'No hay guías pendientes. ¡Todo al día!' : 'No hay reportes con ese filtro.'}</p>`;
   $('sFal2').textContent = anterior ? '' : `(${ofi.plan.filter(p => !por[KEY(p.n, p.t)]).length})`;
@@ -913,11 +1249,12 @@ function abrirDetalle(id) {
   $('detBody').innerHTML = `<div class="det">
     <div class="shead"><span class="n">${esc(r.n)}</span><div><b>${esc(r.c)}</b><small>${esc(r.t)}${r.u ? ' · ' + esc(r.u) : ''}</small></div><button class="x" data-cerrar aria-label="Cerrar">✕</button></div>
     ${r.mini || fid ? `<img class="det-foto" src="${r.mini || FOTO_G(fid)}" data-foto="${esc(r.id)}" alt="Foto">` : ''}
-    ${fid ? `<a class="dl" href="${FOTO_DL(fid)}" target="_blank" rel="noopener">⬇️ Descargar foto</a>` : ''}
+    <div style="display:flex;gap:8px;flex-wrap:wrap">${fid ? `<a class="dl" href="${FOTO_DL(fid)}" target="_blank" rel="noopener">⬇️ Descargar foto</a>` : ''}<label class="dl" style="background:#eef0f4;color:var(--navy)!important;cursor:pointer">📷 Cambiar foto<input type="file" accept="image/*" id="cfInput" hidden></label></div>
     <p><span class="tag t-${c}">${esc(r.e)}</span></p>
-    ${r.o ? `<p>📝 ${esc(r.o)}</p>` : ''}${r.desc ? `<p>🔧 ${esc(r.desc)}</p>` : ''}${r.pulg ? `<p>📏 ${esc(r.pulg)}</p>` : ''}
+    ${r.desc ? `<p>🔧 ${esc(r.desc)}</p>` : ''}${r.o ? `<p>📝 ${esc(r.o)}</p>` : ''}${r.pulg ? `<p>📏 ${esc(r.pulg)}</p>` : ''}
     ${r.rp ? `<p>Rep. Sercoing: ${esc(r.rp)}</p>` : ''}${r.rpc ? `<p>Rep. Codelco: ${esc(r.rpc)}</p>` : ''}${r.rps ? `<p>Rep. solicitados: ${esc(r.rps)}</p>` : ''}
-    <p style="color:var(--mut);font-size:13px">${esc(r.tec)}${r.lider ? ' · ' + esc(r.lider) : ''} · ${esc(r.hora)}${r.editado ? ' · editado ' + esc(r.editado) : ''}</p>
+    ${r.tagOrig ? `<p><span class="tagw">⚠️ TAG cambiado · antes: ${esc(r.tagOrig)}</span></p>` : ''}
+    <p style="color:var(--mut);font-size:13px">${esc(r.tec)}${r.lider ? ' · ' + esc(r.lider) : ''} · ${esc(String(r.hora).split(' ')[0])}${r.editado ? ' · editado ' + esc(r.editado) : ''}</p>
     ${r.guia ? `<p style="color:var(--ok);font-weight:600">✓ Guía hecha · Folio ${esc(r.folio)}${r.infPor ? ' · ' + esc(r.infPor) : ''}</p>` : ''}
     ${r.guia ? `<button class="btn sec" data-guia="${esc(r.id)}">Desmarcar guía</button>` : `<button class="btn" data-guia="${esc(r.id)}">✓ Marcar guía hecha</button>`}
     <button class="btn sec" data-edit="${esc(r.id)}">✏️ Editar reporte</button>
@@ -930,6 +1267,18 @@ function verFoto(titulo, src, id) {
   $('vBody').innerHTML = `<img src="${esc(src)}" alt="Foto">${id ? `<a class="dl" href="${FOTO_DL(id)}" target="_blank" rel="noopener">⬇️ Descargar foto</a>` : ''}`;
   $('visor').classList.add('on'); document.body.style.overflow = 'hidden';
 }
+$('detBody').addEventListener('change', e => {
+  if (e.target.id !== 'cfInput') return; const f = e.target.files[0]; if (!f) return;
+  const r = ofi.reps.find(x => x.id === detId), img = new Image(), u = URL.createObjectURL(f);
+  img.onload = async () => {
+    const fo = achicar(img, 1600, .8), mi = achicar(img, 360, .6); URL.revokeObjectURL(u);
+    toast('Subiendo foto nueva…');
+    try { let q = ''; try { q = localStorage.getItem('rh_ofi') || ''; } catch (x) {}
+      const res = await call('cambiarFoto', r.id, fo, mi, q); r.url = res.url; r.mini = mi; r.editado = 'recién · foto cambiada'; pintarOficina(); abrirDetalle(r.id); toast('✅ Foto cambiada', 'ok'); }
+    catch (x) { alertar('No se pudo cambiar la foto: ' + x.message); }
+  };
+  img.src = u;
+});
 $('detBody').addEventListener('click', async e => {
   const ft = e.target.closest('[data-foto]');
   if (ft) { const r = ofi.reps.find(x => x.id === ft.dataset.foto), fid = ID_FOTO(r.url); return verFoto(`${r.n} · ${r.c}`, fid ? FOTO_G(fid) : r.mini, fid); }
@@ -991,7 +1340,8 @@ $('fOk').onclick = async () => {
 let editRep = null;
 function abrirEditar(r) {
   editRep = r;
-  $('eTit').textContent = `Pega ${r.n} · ${r.c} · ${r.t}`;
+  $('eTit').textContent = `Pega ${r.n} · ${r.c}`;
+  $('eTag').value = r.t || ''; $('eTagAviso').style.display = 'none';
   $('eEst').value = r.e; $('ePulg').value = r.pulg || ''; $('eDesc').value = r.desc || ''; $('eObs').value = r.o || '';
   $('eRp').value = r.rp || ''; $('eRpc').value = r.rpc || ''; $('eRps').value = r.rps || '';
   $('eFolio').value = r.folio || ''; $('eInf').value = r.infPor || '';
@@ -1000,16 +1350,19 @@ function abrirEditar(r) {
   $('mEdit').classList.add('on');
 }
 $('eCancel').onclick = () => $('mEdit').classList.remove('on');
-$('mEdit').addEventListener('input', () => { $('eMsg').textContent = ''; });
+$('mEdit').addEventListener('input', () => { $('eMsg').textContent = ''; $('eTagAviso').style.display = editRep && $('eTag').value.trim() !== editRep.t ? 'block' : 'none'; });
 $('eOk').onclick = async () => {
   const c = {estado:$('eEst').value, obs:$('eObs').value.trim(), pulg:$('ePulg').value.trim(), desc:$('eDesc').value.trim(),
-    rp:$('eRp').value.trim(), rpc:$('eRpc').value.trim(), rps:$('eRps').value.trim(), folio:$('eFolio').value.trim(), infPor:$('eInf').value.trim()};
+    rp:$('eRp').value.trim(), rpc:$('eRpc').value.trim(), rps:$('eRps').value.trim(), folio:$('eFolio').value.trim(), infPor:$('eInf').value.trim(), tag:$('eTag').value.trim()};
+  if (!c.tag) { $('eMsg').textContent = 'El TAG no puede quedar vacío'; return; }
+  if (c.tag !== editRep.t && !confirm(`¿Cambiar el TAG?\n\nAntes: ${editRep.t}\nNuevo: ${c.tag}\n\nQuedará registrado como TAG cambiado.`)) return;
   if (c.estado !== 'Operativo' && !c.obs) { $('eMsg').textContent = 'Escribe la observación (no está Operativo)'; return; }
   if (editRep.guia && !c.folio) { $('eMsg').textContent = 'El folio no puede quedar vacío'; return; }
   try { c.quien = localStorage.getItem('rh_ofi') || ''; } catch (e) {}
   $('eOk').disabled = true; $('eMsg').textContent = 'Guardando…';
   try {
     await call('editarReporte', editRep.id, c);
+    if (c.tag !== editRep.t) { if (!editRep.tagOrig) editRep.tagOrig = editRep.t; delete estados[KEY(editRep.n, editRep.t)]; editRep.t = c.tag; }
     Object.assign(editRep, {e:c.estado, o:c.obs, pulg:c.pulg, desc:c.desc, rp:c.rp, rpc:c.rpc, rps:c.rps});
     if (editRep.guia) { editRep.folio = c.folio; editRep.infPor = c.infPor; }
     editRep.editado = 'recién';
@@ -1025,7 +1378,7 @@ $('modal').onclick = e => { if (e.target === $('modal')) $('modal').classList.re
 function pintarFlota() {
   const p = sel && plan.find(x => x.k === sel);
   $('elegida').classList.toggle('on', !!p);
-  if (p) { $('eN').textContent = p.n; $('eC').textContent = p.c; $('eT').textContent = [p.u, p.t].filter(Boolean).join(' · '); $('guardar').textContent = $('guardar').disabled ? 'Enviando…' : `Enviar pega ${p.n}`; }
+  if (p) { $('eN').textContent = p.n; $('eC').textContent = p.c; $('eT').textContent = [p.u, p.t].filter(Boolean).join(' · '); $('guardar').textContent = $('guardar').disabled ? 'Enviando…' : repEdit ? 'Guardar cambios' : `Enviar pega ${p.n}`; }
   const env = $('guardar').disabled;
   $('flota').classList.toggle('on', !!p && vista === 'terreno');
   $('flota').disabled = env;
@@ -1070,7 +1423,7 @@ window.addEventListener('scroll', () => {
 
 // ---------- Documentos ----------
 const ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 3h8l4 4v14H6z"/><path d="M14 3v4h4"/></svg>';
-const CATC = {'ART':'art', 'Check list':'chk', 'Aprendizajes de la semana':'apr', 'Charla fin de semana':'cha'};
+const CATC = {'ART':'art', 'Check list':'chk', 'Aprendizajes de la semana':'apr', 'Charla fin de semana':'cha', 'R006 charla':'cha', 'Cuidado de manos':'chk', 'Inspección de EPP':'art'};
 // Documentos: se guardan en el celular para verlos sin señal
 const DIAS = ['domingo','lunes','martes','miércoles','jueves','viernes','sábado'];
 function fechaBonita(f) { const m = /^(\d{2})-(\d{2})-(\d{4})$/.exec(f || ''); if (!m) return f || ''; const d = new Date(+m[3], +m[2] - 1, +m[1]); const t = DIAS[d.getDay()]; return (f === hoyTxt() ? 'Hoy, ' : t[0].toUpperCase() + t.slice(1) + ' ') + f; }
@@ -1083,6 +1436,7 @@ let precargando = false;
 async function precargarDocs() {
   if (precargando || !navigator.onLine) return; precargando = true;
   try {
+    call('getContactos').then(c => { try { localStorage.setItem('rh_contactos', JSON.stringify(c)); } catch (e) {} }).catch(() => {});
     const l = await call('getDocsCelular');
     try { localStorage.setItem('rh_docs_cel', JSON.stringify(l)); } catch (e) {}
     const urls = []; l.forEach(d => (d.minis || []).concat(d.pags || []).forEach(u => urls.push(u)));
@@ -1090,31 +1444,57 @@ async function precargarDocs() {
   } catch (e) {}
   precargando = false;
 }
-function pintarDocs(l, sinRed) {
+let docsTodos = [], docsSinRed = false;
+function pintarDocs(l0, sinRed) {
+  docsTodos = l0; docsSinRed = sinRed;
+  const l = dLiderF && dSec === 'Diario' ? l0.filter(d => (d.lider || '') === dLiderF) : l0;
   docsL = l;
-  if (!l.length) { $('docs').innerHTML = `<p class="vacio"><span class="ico">📂</span>${sinRed ? 'Sin señal y este celular no tiene guardados documentos de ' + (dSec === 'Diario' ? 'ese día' : 'esta sección') + '.' : dSec === 'Diario' ? 'No hay documentos para ese día.' : 'Aún no hay documentos generales.'}<br>Súbelos con el botón rojo.</p>`; return; }
+  if (!l.length) { $('docs').innerHTML = `<p class="vacio"><span class="ico">📂</span>${dLiderF && dSec === 'Diario' && l0.length ? 'No hay documentos de ' + esc(dLiderF) + '.' : sinRed ? 'Sin señal y este celular no tiene guardados documentos de ' + (dSec === 'Diario' ? 'ese día' : 'esta sección') + '.' : dSec === 'Diario' ? 'No hay documentos para ese día.' : 'Aún no hay documentos generales.'}<br>Súbelos con el botón rojo.</p>`; return; }
   $('docs').innerHTML = (sinRed ? '<p class="hint" style="margin:0 0 8px">📴 Sin señal: mostrando lo guardado en el celular.</p>' : '') + l.map(d => {
     const n = (d.pags || []).length, mini = (d.minis || [])[0] || (d.pags || [])[0];
     return `<div class="doc2" data-ver="${esc(d.id)}" data-i="0">
       ${mini ? `<img class="pv" src="${esc(mini)}" alt="" loading="lazy">` : `<span class="pv">${d.url ? '📎' : '📝'}</span>`}
       <div class="tx"><span class="cat ${CATC[d.cat] || ''}">${esc(d.cat)}</span><b>${esc(d.tit)}</b>
-        <small>${n ? n + (n > 1 ? ' hojas' : ' hoja') : d.url ? esc(d.nombre || 'archivo') : 'nota'}${dSec === 'General' ? ' · ' + esc(d.fecha) : d.hora ? ' · ' + esc(d.hora) : ''}${d.por ? ' · ' + esc(d.por) : ''}</small>
+        <small>${n ? n + (n > 1 ? ' hojas' : ' hoja') : d.url ? esc(d.nombre || 'archivo') : 'nota'} · ${esc(d.fecha)}${d.lider ? ' · ' + esc(d.lider) : d.por ? ' · ' + esc(d.por) : ''}</small>
         ${d.nota ? `<small style="display:block;color:var(--ink);white-space:pre-line;margin-top:4px">${esc(d.nota)}</small>` : ''}</div></div>`; }).join('');
 }
 async function cargarDocs() {
   $('dFechaCard').style.display = dSec === 'Diario' ? 'flex' : 'none';
+  $('contactos').style.display = dSec === 'Contactos' ? 'block' : 'none';
+  $('docs').style.display = dSec === 'Contactos' ? 'none' : 'block';
+  $('dNuevo').style.visibility = dSec === 'Contactos' ? 'hidden' : 'visible';
+  pintarLidF();
+  if (dSec === 'Contactos') return cargarContactos();
   if (!$('dFecha').value) $('dFecha').value = hoyTxt();
-  $('dFechaTxt').textContent = fechaBonita($('dFecha').value);
+  $('dFechaTxt').textContent = 'Día';
+  pintarFechasDocs();
+  if (dSec === 'Diario' && navigator.onLine) call('getDocsFechas').then(l => { fechasDocs = l; pintarFechasDocs(); }).catch(() => {});
   const f = dSec === 'Diario' ? $('dFecha').value.trim() : '';
   const local = docsGuardados().filter(d => d.sec === dSec && (dSec === 'General' || d.fecha === f));
   if (local.length) pintarDocs(local); else $('docs').innerHTML = ESQ;
   try { const l = await call('getDocs', dSec, f); guardarDocs(dSec, f, l); pintarDocs(l); }
   catch (e) { pintarDocs(local, true); }
 }
-$('dFechaPick').addEventListener('change', e => { const v = e.target.value; if (!v) return; const [y, m, d] = v.split('-'); $('dFecha').value = `${d}-${m}-${y}`; cargarDocs(); });
-document.querySelectorAll('.fb[data-d]').forEach(b => b.onclick = () => { dSec = b.dataset.d; document.querySelectorAll('.fb[data-d]').forEach(x => x.classList.toggle('on', x === b)); cargarDocs(); });
+$('dFechaSel').addEventListener('change', e => { $('dFecha').value = e.target.value; cargarDocs(); });
+let fechasDocs = [];
+function pintarFechasDocs() {
+  const f = $('dFecha').value || hoyTxt(), set = {}; [hoyTxt(), f].concat(fechasDocs).forEach(x => set[x] = 1);
+  const l = Object.keys(set).sort((a, b) => fechaNumC(b) - fechaNumC(a));
+  $('dFechaSel').innerHTML = l.map(x => `<option value="${x}"${x === f ? ' selected' : ''}>${esc(fechaBonita(x))}</option>`).join('');
+}
+const fechaNumC = f => { const m = /^(\d{2})-(\d{2})-(\d{4})$/.exec(f || ''); return m ? +(m[3] + m[2] + m[1]) : 0; };
+function pintarLidF() {
+  $('dLidF').style.display = lideres.length && dSec === 'Diario' ? 'flex' : 'none';   // Generales es para todos: sin líder
+  $('dLidF').innerHTML = ['', ...lideres].map(l => `<button class="chip${dLiderF === l ? ' on' : ''}" data-lf="${esc(l)}">${l ? esc(l) : 'Todos'}</button>`).join('');
+}
+let dLiderF = '';
+$('dLidF').addEventListener('click', e => { const b = e.target.closest('[data-lf]'); if (!b) return; dLiderF = b.dataset.lf; pintarLidF(); pintarDocs(docsTodos, docsSinRed); });
+try { const d0 = localStorage.getItem('rh_dsec'); if (['Diario','General','Contactos'].indexOf(d0) >= 0) { dSec = d0; document.querySelectorAll('.fb[data-d]').forEach(x => x.classList.toggle('on', x.dataset.d === dSec)); } } catch (e) {}
+document.querySelectorAll('.fb[data-d]').forEach(b => b.onclick = () => { dSec = b.dataset.d; try { localStorage.setItem('rh_dsec', dSec); } catch (e) {} document.querySelectorAll('.fb[data-d]').forEach(x => x.classList.toggle('on', x === b)); cargarDocs(); });
 
 $('vBody').addEventListener('click', e => {
+  const ed = e.target.closest('[data-editar]');
+  if (ed) { const d = docsL.find(x => x.id === ed.dataset.editar); $('visor').classList.remove('on'); document.body.style.overflow = ''; if (d) abrirSubida(d); return; }
   const b = e.target.closest('[data-borrar]'); if (!b) return;
   abrirPin('Borrar documento', async pin => { await call('borrarDoc', pin, b.dataset.borrar); $('visor').classList.remove('on'); document.body.style.overflow = ''; try { localStorage.setItem('rh_docs_cel', JSON.stringify(docsGuardados().filter(d => d.id !== b.dataset.borrar))); } catch (x) {} cargarDocs(); });
 });
@@ -1122,14 +1502,14 @@ $('vBody').addEventListener('click', e => {
 // visor de hojas dentro de la app
 function verDoc(id, i) {
   const d = docsL.find(x => x.id === id); if (!d) return;
-  if (!(d.pags || []).length && d.url && !d.nota) { window.open(d.url, '_blank'); return; }
+
   d.pags = d.pags || [];
   $('vTit').textContent = d.tit;
   const ids = d.ids || d.pags.map(u => (String(u).match(/[?&]id=([^&]+)/) || [])[1]);
   $('vBody').innerHTML = (d.nota ? `<p style="color:#fff;white-space:pre-line;max-width:900px;width:100%">${esc(d.nota)}</p>` : '')
     + d.pags.map((u, k) => `<small>Hoja ${k + 1} de ${d.pags.length}</small><img src="${esc(u)}" alt="Hoja ${k + 1}">${ids[k] ? `<a class="dl" href="${FOTO_DL(ids[k])}" target="_blank" rel="noopener">⬇️ Descargar hoja ${k + 1}</a>` : ''}`).join('')
     + (d.url ? `<a class="dl" href="${esc(d.url)}" target="_blank" rel="noopener">📎 Abrir ${esc(d.nombre || 'archivo')}</a>` : '')
-    + `<button class="mini" data-borrar="${esc(d.id)}" style="margin:10px 0 30px;background:transparent;color:#9aa3b8;border-color:#3a3e58">🗑️ Borrar este documento</button>`;
+    + `<div style="display:flex;gap:8px;margin:10px 0 30px"><button class="mini" data-editar="${esc(d.id)}" style="background:#fff">✏️ Editar documento</button><button class="mini" data-borrar="${esc(d.id)}" style="background:transparent;color:#9aa3b8;border-color:#3a3e58">🗑️ Borrar</button></div>`;
   $('visor').classList.add('on'); document.body.style.overflow = 'hidden';
   const im = $('vBody').querySelectorAll('img')[i]; if (im) setTimeout(() => im.scrollIntoView({block: 'start'}), 50);
 }
@@ -1173,22 +1553,106 @@ function escanear(img, max) {
   }
   return c.toDataURL('image/jpeg', .72);
 }
-function pintarPags() {
-  $('dPags').innerHTML = pags.map((p, i) => `<div><img src="${p.out}" alt="Hoja ${i + 1}"><b>${i + 1}</b><button data-q="${i}" title="Quitar">✕</button></div>`).join('');
+// ---------- Contactos de jefatura Codelco ----------
+let contactos = [], cArea = '';
+function contactosGuardados() { try { return JSON.parse(localStorage.getItem('rh_contactos') || '[]'); } catch (e) { return []; } }
+async function cargarContactos() {
+  contactos = contactosGuardados(); pintarContactos(!navigator.onLine);
+  try { contactos = await call('getContactos'); try { localStorage.setItem('rh_contactos', JSON.stringify(contactos)); } catch (e) {} pintarContactos(false); }
+  catch (e) { pintarContactos(true); }
 }
-$('dPags').addEventListener('click', e => { const b = e.target.closest('[data-q]'); if (b) { pags.splice(+b.dataset.q, 1); pintarPags(); } });
+function pintarContactos(sinRed) {
+  const areas = [...new Set(contactos.map(c => c.area).filter(Boolean))].sort((a, b) => a.localeCompare(b));
+  const cA = areas.indexOf(cArea) >= 0 ? cArea : '';   // no se borra la elección mientras llegan los datos
+  const tope = `<div class="ofil" style="margin-top:0"><select id="cAreaSel" class="fsel" style="flex:1" aria-label="Área"><option value="">📍 Elige un área (${areas.length})</option>${areas.map(a => `<option${a === cA ? ' selected' : ''}>${esc(a)}</option>`).join('')}</select><button class="mini" id="cNuevo" style="background:#fff">＋ Agregar</button></div>`
+    + (sinRed ? '<p class="hint" style="margin:0 0 8px">📴 Sin señal: mostrando lo guardado en el celular.</p>' : '');
+  let cuerpo;
+  if (!cA) {                                     // sin área elegida: tarjetas de cada área
+    cuerpo = areas.length ? '<div class="areas">' + areas.map(a => { const l = contactos.filter(c => c.area === a), g = (l.find(c => c.ger) || {}).ger;
+        return `<button class="area" data-area="${esc(a)}"><b>${esc(a)}</b><small>${g ? esc(g) + ' · ' : ''}${l.length} ${l.length === 1 ? 'contacto' : 'contactos'}</small></button>`; }).join('') + '</div>'
+      : `<p class="vacio"><span class="ico">📍</span>Aún no hay áreas. Agrega el jefe de turno de cada área con el botón ＋ Agregar.</p>`;
+  } else {                                          // área elegida: su ficha y sus contactos
+    const l = contactos.filter(c => c.area === cA), uno = k => (l.find(c => c[k]) || {})[k] || '';
+    const ger = uno('ger'), ubic = uno('ubic'), notas = [...new Set(l.map(c => c.notas).filter(Boolean))];
+    cuerpo = `<div class="aficha"><button class="mini" id="cTodas" style="background:#fff;float:right">← Áreas</button><b>📍 ${esc(cA)}</b>${ger ? `<small>🏢 Gerencia: ${esc(ger)}</small>` : ''}${ubic ? `<small>📌 ${esc(ubic)}</small>` : ''}${notas.map(n => `<small>📝 ${esc(n)}</small>`).join('')}</div>`
+      + l.map(c => `<div class="con"><b>${esc(c.nombre)}</b><small>${esc(c.cargo || '')}${c.turno ? ' · Turno ' + esc(c.turno) : ''}</small>
+        <div class="acc">${c.tel ? `<a class="tel" href="tel:${esc(String(c.tel).replace(/[^+\d]/g, ''))}">📞 ${esc(c.tel)}</a><a href="https://wa.me/${esc(String(c.tel).replace(/[^\d]/g, ''))}" target="_blank" rel="noopener">WhatsApp</a>` : ''}${c.correo ? `<a href="mailto:${esc(c.correo)}">✉️ Correo</a>` : ''}<button data-ced="${esc(c.id)}" aria-label="Editar">✏️</button></div></div>`).join('');
+  }
+  $('contactos').innerHTML = tope + cuerpo;
+  $('cAreaSel').onchange = e => { cArea = e.target.value; pintarContactos(sinRed); };
+  $('cNuevo').onclick = () => abrirContacto(null);
+  if ($('cTodas')) $('cTodas').onclick = () => { cArea = ''; pintarContactos(sinRed); };
+}
+$('contactos').addEventListener('click', e => { const a = e.target.closest('[data-area]'); if (a) { cArea = a.dataset.area; pintarContactos(!navigator.onLine); window.scrollTo(0, 0); return; }
+  const b = e.target.closest('[data-ced]'); if (b) abrirContacto(contactos.find(c => c.id === b.dataset.ced)); });
+function abrirContacto(c) {
+  conEdit = c; $('cTitulo').textContent = c ? 'Editar información' : 'Agregar información de área'; $('cMsg').textContent = '';
+  const delArea = a => contactos.find(x => x.area === a) || {};
+  $('cGer').value = c ? (c.ger || '') : (delArea(cArea).ger || ''); $('cUbic').value = c ? (c.ubic || '') : (delArea(cArea).ubic || '');
+  $('cGers').innerHTML = [...new Set(contactos.map(x => x.ger).filter(Boolean))].map(a => `<option value="${esc(a)}">`).join('');
+  $('cArea').value = c ? c.area : cArea; $('cCargo').value = c ? c.cargo : 'Jefe de turno'; $('cNombre').value = c ? c.nombre : ''; $('cTurno').value = c ? c.turno : '';
+  $('cTel').value = c ? c.tel : ''; $('cCorreo').value = c ? c.correo : ''; $('cNotas').value = c ? c.notas : '';
+  $('cAreas').innerHTML = [...new Set(contactos.map(x => x.area).filter(Boolean))].map(a => `<option value="${esc(a)}">`).join('');
+  $('cPin').value = pinDocs(); $('cPinBox').style.display = pinDocs() ? 'none' : 'block'; $('cBorrar').style.display = c ? 'block' : 'none';
+  abrirHoja('hCon');
+}
+$('cOk').onclick = async () => {
+  const c = {id: conEdit ? conEdit.id : '', area: $('cArea').value.trim(), cargo: $('cCargo').value.trim(), nombre: $('cNombre').value.trim(), turno: $('cTurno').value.trim(), tel: $('cTel').value.trim(), correo: $('cCorreo').value.trim(), notas: $('cNotas').value.trim(), ger: $('cGer').value.trim(), ubic: $('cUbic').value.trim()};
+  if (!c.area || !c.nombre) { $('cMsg').textContent = 'Falta el área o el nombre'; return; }
+  const pin = $('cPin').value.trim(); if (!pin) { $('cPinBox').style.display = 'block'; $('cMsg').textContent = 'Escribe el PIN'; return; }
+  $('cOk').disabled = true; $('cMsg').textContent = 'Guardando…';
+  try { await call('guardarContacto', pin, c); try { localStorage.setItem('rh_pin_docs', pin); } catch (e) {} cArea = c.area; cerrarHoja('hCon'); toast('✅ Información guardada', 'ok'); cargarContactos(); }
+  catch (x) { if (/PIN/.test(x.message)) { $('cPin').value = ''; $('cPinBox').style.display = 'block'; } $('cMsg').textContent = 'Error: ' + x.message; }
+  $('cOk').disabled = false;
+};
+$('cBorrar').onclick = async () => {
+  if (!conEdit || !confirm('¿Borrar a ' + conEdit.nombre + '?')) return;
+  const pin = $('cPin').value.trim(); if (!pin) { $('cPinBox').style.display = 'block'; $('cMsg').textContent = 'Escribe el PIN'; return; }
+  try { await call('borrarContacto', pin, conEdit.id); cerrarHoja('hCon'); toast('Contacto borrado'); cargarContactos(); } catch (x) { $('cMsg').textContent = 'Error: ' + x.message; }
+};
+
+// ---------- Subir documentos: varios tipos de una vez ----------
+// cats: tipos elegidos (en orden); hojas[cat] = [{img, out}]; al editar: un solo tipo + hojas existentes
+let cats = ['ART'], hojas = {}, catFoto = 'ART', archivo = null, titManual = false;
+const CAT_CORTO = {'Charla fin de semana': 'Charla', 'Aprendizajes de la semana': 'Aprendizajes', 'Inspección de EPP': 'Inspección EPP'};
+const CAT_GENERAL = ['Procedimiento'];
+function pinDocs() { try { return localStorage.getItem('rh_pin_docs') || ''; } catch (e) { return ''; } }
+const corto = c => CAT_CORTO[c] || c;
+function tituloDe(c) { return corto(c) + ($('dSec').value === 'Diario' ? ' ' + $('dFec').value.trim() : ''); }
+function tituloAuto() {
+  if (cats.length === 1) { if (!titManual) $('dTit').value = tituloDe(cats[0]); $('dTitTxt').textContent = $('dTit').value.trim() || '(sin título)'; }
+  else $('dTitTxt').textContent = cats.length ? `Se crearán ${cats.length} documentos: ${cats.map(corto).join(', ')}` : 'Elige al menos un tipo';
+  $('dEditar').style.display = cats.length > 1 ? 'none' : '';
+  if (cats.length > 1) $('dMasBox').style.display = 'none';
+}
+function pintarPags() {
+  const ex = docEdit ? (docEdit.ids || []).filter(h => docQuitar.indexOf(h) < 0) : [];
+  $('dPags').innerHTML = cats.map(c => {
+    const h = hojas[c] || [], n = h.length + (docEdit ? ex.length : 0);
+    return `<div class="dbloq"><div class="dbh"><b>${esc(corto(c))}</b><small>${n ? n + (n > 1 ? ' hojas' : ' hoja') : 'sin hojas'}</small>
+      <button class="mini" data-foto="cam" data-cat="${esc(c)}">📷 Foto</button><button class="mini" data-foto="gal" data-cat="${esc(c)}">🖼️</button></div>
+      ${n ? `<div class="dpags">${docEdit ? ex.map((id, k) => `<div class="ex"><img src="https://drive.google.com/thumbnail?id=${esc(id)}&sz=w300" alt=""><b>${k + 1}</b><button data-qe="${esc(id)}" title="Quitar">✕</button></div>`).join('') : ''}
+        ${h.map((p, k) => `<div><img src="${p.out}" alt=""><b>${(docEdit ? ex.length : 0) + k + 1}</b><button data-q="${k}" data-cat="${esc(c)}" title="Quitar">✕</button></div>`).join('')}</div>` : ''}</div>`;
+  }).join('');
+}
+$('dPags').addEventListener('click', e => {
+  const f = e.target.closest('[data-foto]');
+  if (f) { catFoto = f.dataset.cat; $(f.dataset.foto === 'cam' ? 'dCam' : 'dGal').click(); return; }
+  const q = e.target.closest('[data-q]'); if (q) { hojas[q.dataset.cat].splice(+q.dataset.q, 1); pintarPags(); return; }
+  const qe = e.target.closest('[data-qe]'); if (qe) { docQuitar.push(qe.dataset.qe); pintarPags(); }
+});
 function agregarHojas(files) {
+  const c = catFoto; hojas[c] = hojas[c] || [];
   [...files].forEach(f => {
-    if (pags.length >= 15) return;
+    if (hojas[c].length >= 15) return;
     const img = new Image(), u = URL.createObjectURL(f);
-    img.onload = () => { pags.push({img, out: escanear(img, 1700)}); URL.revokeObjectURL(u); pintarPags(); };
+    img.onload = () => { hojas[c].push({img, out: escanear(img, 1700)}); URL.revokeObjectURL(u); pintarPags(); };
     img.src = u;
   });
 }
 $('dCam').addEventListener('change', e => { agregarHojas(e.target.files); e.target.value = ''; });
 $('dGal').addEventListener('change', e => { agregarHojas(e.target.files); e.target.value = ''; });
-$('dScan').addEventListener('change', () => { pags.forEach(p => p.out = escanear(p.img, 1700)); pintarPags(); });
-let archivo = null;
+$('dScan').addEventListener('change', () => { Object.values(hojas).forEach(l => l.forEach(p => p.out = escanear(p.img, 1700))); pintarPags(); });
 $('dArch').addEventListener('change', e => {
   const f = e.target.files[0]; archivo = null; $('dArchNom').textContent = '';
   if (!f) return;
@@ -1197,44 +1661,82 @@ $('dArch').addEventListener('change', e => {
   rd.onload = () => { archivo = {nombre: f.name, tipo: f.type || 'application/octet-stream', b64: String(rd.result).split(',')[1]}; $('dArchNom').textContent = '📎 ' + f.name; };
   rd.readAsDataURL(f);
 });
-const CAT_CORTO = {'Charla fin de semana': 'Charla', 'Aprendizajes de la semana': 'Aprendizajes'};
-const CAT_GENERAL = ['Procedimiento'];
-let titManual = false;
-function pinDocs() { try { return localStorage.getItem('rh_pin_docs') || ''; } catch (e) { return ''; } }
-function tituloAuto() {
-  if (!titManual) $('dTit').value = (CAT_CORTO[$('dCat').value] || $('dCat').value) + ' ' + ($('dSec').value === 'Diario' ? $('dFec').value : '').trim();
-  $('dTitTxt').textContent = $('dTit').value.trim() || '(sin título)';
+function pintarTipos() {
+  document.querySelectorAll('#dTipos button').forEach(b => b.classList.toggle('on', cats.indexOf(b.dataset.c) >= 0));
+  $('dCat').value = cats[0] || 'Otro'; pintarPags(); tituloAuto();
 }
-function ponerDonde(sec) { $('dSec').value = sec; document.querySelectorAll('#dDonde button').forEach(b => b.classList.toggle('on', b.dataset.s === sec)); tituloAuto(); }
+function ponerDonde(sec) { $('dSec').value = sec; $('dLidBox').style.display = sec === 'General' ? 'none' : 'block'; document.querySelectorAll('#dDonde button').forEach(b => b.classList.toggle('on', b.dataset.s === sec)); tituloAuto(); }
 document.querySelectorAll('#dTipos button').forEach(b => b.onclick = () => {
-  document.querySelectorAll('#dTipos button').forEach(x => x.classList.toggle('on', x === b)); $('dCat').value = b.dataset.c;
-  ponerDonde(CAT_GENERAL.indexOf(b.dataset.c) >= 0 ? 'General' : 'Diario');
+  const c = b.dataset.c;
+  if (docEdit) cats = [c];                                     // al editar: un solo tipo
+  else if (cats.indexOf(c) >= 0) { if (cats.length > 1 || !(hojas[c] || []).length) cats = cats.filter(x => x !== c); }
+  else cats.push(c);
+  if (!cats.length) cats = [c];
+  if (cats.length === 1 && !titManual) ponerDonde(CAT_GENERAL.indexOf(cats[0]) >= 0 ? 'General' : 'Diario');
+  pintarTipos();
 });
 document.querySelectorAll('#dDonde button').forEach(b => b.onclick = () => ponerDonde(b.dataset.s));
+// líder del documento
+function pintarLidDoc() {
+  $('dLid').innerHTML = ['', ...lideres].map(l => `<button class="chip${dLider === l ? ' on' : ''}" data-l="${esc(l)}">${l ? esc(l) : 'Sin líder'}</button>`).join('');
+}
+$('dLid').addEventListener('click', e => { const b = e.target.closest('[data-l]'); if (!b) return; dLider = b.dataset.l; try { localStorage.setItem('rh_lider_doc', dLider); } catch (x) {} pintarLidDoc(); });
 $('dEditar').onclick = () => { $('dMasBox').style.display = $('dMasBox').style.display === 'block' ? 'none' : 'block'; };
 $('dTit').addEventListener('input', () => { titManual = true; tituloAuto(); });
 $('dFec').addEventListener('input', tituloAuto);
-$('dNuevo').onclick = () => {
-  titManual = false; $('dNota').value = ''; $('dArch').value = ''; archivo = null; pags = []; pintarPags(); $('dArchNom').textContent = ''; $('dMsg').textContent = ''; $('dMasBox').style.display = 'none';
-  $('dFec').value = dSec === 'Diario' ? ($('dFecha').value || hoyTxt()) : hoyTxt();
-  const t = document.querySelector('#dTipos button.on') || document.querySelector('#dTipos button'); $('dCat').value = t.dataset.c;
-  ponerDonde(dSec);
+function abrirSubida(d) {
+  docEdit = d || null; docQuitar = []; hojas = {}; titManual = !!d; archivo = null;
+  $('dArch').value = ''; $('dArchNom').textContent = ''; $('dMsg').textContent = ''; $('dMasBox').style.display = d ? 'block' : 'none';
+  $('dTitulo').textContent = d ? 'Editar documento' : 'Subir documentos';
+  $('dOk').textContent = d ? 'Guardar cambios' : 'Subir';
+  if (d) {
+    cats = [d.cat]; $('dTit').value = d.tit; $('dFec').value = d.fecha; $('dNota').value = d.nota || ''; ponerDonde(d.sec); dLider = d.lider || '';
+  } else {
+    const t = document.querySelector('#dTipos button.on'); cats = [t ? t.dataset.c : 'ART'];
+    $('dNota').value = ''; $('dFec').value = dSec === 'Diario' ? ($('dFecha').value || hoyTxt()) : hoyTxt();
+    ponerDonde(dSec === 'General' ? 'General' : 'Diario');
+    try { dLider = localStorage.getItem('rh_lider_doc') || $('tLider').value || ''; } catch (e) { dLider = ''; }
+    if (dLider && lideres.indexOf(dLider) < 0) dLider = '';
+  }
+  pintarLidDoc(); pintarTipos();
   $('dPin').value = pinDocs(); $('dPinBox').style.display = pinDocs() ? 'none' : 'block';
   abrirHoja('mDoc');
-};
+}
+$('dNuevo').onclick = () => abrirSubida(null);
 $('dCancel').onclick = () => cerrarHoja('mDoc');
 $('dOk').onclick = async () => {
-  const meta = {sec: $('dSec').value, cat: $('dCat').value, tit: $('dTit').value.trim(), fecha: $('dFec').value.trim(), nota: $('dNota').value.trim()};
-  try { meta.por = localStorage.getItem('rh_ofi') || localStorage.getItem('rh_tec') || ''; } catch (e) {}
-  if (!meta.tit) { $('dMasBox').style.display = 'block'; $('dMsg').textContent = 'Escribe un título'; return; }
-  if (!/^\d{2}-\d{2}-\d{4}$/.test(meta.fecha)) { $('dMsg').textContent = 'Fecha en formato dd-mm-aaaa'; return; }
-  if (!archivo && !pags.length && !meta.nota) { $('dMsg').textContent = 'Saca una foto, agrega un archivo o escribe una nota'; return; }
-  if (!$('dPin').value.trim()) { $('dPinBox').style.display = 'block'; $('dMsg').textContent = 'Escribe el PIN'; return; }
-  $('dOk').disabled = true; $('dMsg').textContent = (archivo || pags.length) ? `Subiendo${pags.length ? ' ' + pags.length + (pags.length > 1 ? ' hojas' : ' hoja') : ''}…` : 'Guardando…';
-  try { await call('subirDoc', $('dPin').value.trim(), meta, archivo, pags.map(p => p.out.split(',')[1])); try { localStorage.setItem('rh_pin_docs', $('dPin').value.trim()); } catch (e) {} cerrarHoja('mDoc'); toast('✅ Documento subido', 'ok'); precargarDocs(); dSec = meta.sec; document.querySelectorAll('.fb[data-d]').forEach(x => x.classList.toggle('on', x.dataset.d === dSec)); if (dSec === 'Diario') $('dFecha').value = meta.fecha; cargarDocs(); }
-  catch (x) { if (/PIN/.test(x.message)) { try { localStorage.removeItem('rh_pin_docs'); } catch (e) {} $('dPin').value = ''; $('dPinBox').style.display = 'block'; } $('dMsg').textContent = 'Error: ' + x.message; }
+  const pin = $('dPin').value.trim(), fecha = $('dFec').value.trim(), sec = $('dSec').value, nota = $('dNota').value.trim();
+  let por = ''; try { por = localStorage.getItem('rh_ofi') || localStorage.getItem('rh_tec') || $('tec').value.trim(); } catch (e) {}
+  if (!/^\d{2}-\d{2}-\d{4}$/.test(fecha)) { $('dMasBox').style.display = 'block'; $('dMsg').textContent = 'Fecha en formato dd-mm-aaaa'; return; }
+  if (!pin) { $('dPinBox').style.display = 'block'; $('dMsg').textContent = 'Escribe el PIN'; return; }
+  const b64 = c => (hojas[c] || []).map(p => p.out.split(',')[1]);
+  const fin = (texto) => { try { localStorage.setItem('rh_pin_docs', pin); } catch (e) {} cerrarHoja('mDoc'); toast(texto, 'ok'); precargarDocs();
+    dSec = sec; document.querySelectorAll('.fb[data-d]').forEach(x => x.classList.toggle('on', x.dataset.d === dSec)); if (dSec === 'Diario') $('dFecha').value = fecha; cargarDocs(); };
+  const err = x => { if (/PIN/.test(x.message)) { try { localStorage.removeItem('rh_pin_docs'); } catch (e) {} $('dPin').value = ''; $('dPinBox').style.display = 'block'; } $('dMsg').textContent = 'Error: ' + x.message; };
+  $('dOk').disabled = true;
+  if (docEdit) {
+    const tit = $('dTit').value.trim(); if (!tit) { $('dMsg').textContent = 'Escribe un título'; $('dOk').disabled = false; return; }
+    $('dMsg').textContent = 'Guardando cambios…';
+    try { await call('editarDoc', pin, docEdit.id, {sec, cat: cats[0], tit, fecha, nota, lider: sec === 'General' ? '' : dLider}, b64(cats[0]), docQuitar); fin('✅ Documento corregido'); }
+    catch (x) { err(x); }
+    $('dOk').disabled = false; return;
+  }
+  const vacios = cats.filter(c => !(hojas[c] || []).length);
+  if (cats.length > 1 && vacios.length) { $('dMsg').textContent = `Falta sacar foto de: ${vacios.map(corto).join(', ')}`; $('dOk').disabled = false; return; }
+  if (cats.length === 1 && !archivo && !b64(cats[0]).length && !nota) { $('dMsg').textContent = 'Saca una foto, agrega un archivo o escribe una nota'; $('dOk').disabled = false; return; }
+  let hechos = 0;
+  try {
+    for (const c of cats) {
+      $('dMsg').textContent = `Subiendo ${corto(c)} (${hechos + 1} de ${cats.length})…`;
+      const tit = cats.length === 1 ? ($('dTit').value.trim() || tituloDe(c)) : tituloDe(c);
+      await call('subirDoc', pin, {sec, cat: c, tit, fecha, nota: cats.length === 1 ? nota : '', por, lider: sec === 'General' ? '' : dLider}, cats.length === 1 ? archivo : null, b64(c));
+      hechos++; hojas[c] = [];
+    }
+    fin(cats.length > 1 ? `✅ ${cats.length} documentos subidos` : '✅ Documento subido');
+  } catch (x) { cats = cats.slice(hechos); pintarTipos(); err(x); if (hechos) toast(`Se subieron ${hechos}; falta ${cats.map(corto).join(', ')}`); }
   $('dOk').disabled = false;
 };
+
 // PIN simple en ventana (para borrar)
 let pinFn = null;
 function abrirPin(titulo, fn) {
@@ -1256,10 +1758,45 @@ function hoyTxt() { const d = new Date(), z = n => String(n).padStart(2, '0'); r
 $('dFecha').value = hoyTxt();
 
 // ---------- Plan ----------
+// ---------- Plan cargado: corregir, quitar y repetidas ----------
+let pegaEdit = null;
 function pintarPlan() {
-  const cuenta = lideres.map(x => `${esc(x)}: ${plan.filter(p => p.l === x).length}`).join(' · ');
-  $('planList').innerHTML = `<span class="lbl">Plan cargado ${esc(fecha)} (${plan.length} pegas)</span>` + (cuenta ? `<p class="hint" style="margin:0 0 8px">${cuenta}</p>` : '') + plan.map(p => `<div class="falta"><span><b>${esc(p.n)}</b> ${esc(p.c)}</span><span style="color:var(--mut);font-size:13px">${esc(p.l || '')}</span></div>`).join('');
+  const veces = {}; plan.forEach(p => veces[p.k] = (veces[p.k] || 0) + 1);
+  const rep = plan.filter(p => veces[p.k] > 1).length, sinL = plan.filter(p => !p.l).length;
+  const cuenta = lideres.map(x => `${esc(x)}: ${plan.filter(p => p.l === x).length}`).concat(sinL ? [`Sin líder: ${sinL}`] : []).join(' · ');
+  $('planList').innerHTML = `<span class="lbl">Plan cargado ${esc(fecha)} · ${plan.length} pegas${rep ? ` · <span style="color:var(--fs)">${rep} repetidas</span>` : ''}</span>`
+    + (cuenta ? `<p class="hint" style="margin:0 0 8px">${cuenta}</p>` : '')
+    + (rep ? `<button class="btn" id="pRep" style="margin-bottom:8px">🧹 Quitar repetidas (deja cada pega una sola vez)</button>` : '')
+    + `<p class="hint" style="margin:0 0 4px">Toca una pega para corregirla o quitarla. Pide el PIN de arriba.</p>`
+    + plan.map((p, i) => `<div class="prow" data-pi="${i}" style="cursor:pointer"><div class="tx"><b>${esc(p.n)}</b>${esc(p.c)}${veces[p.k] > 1 ? ' <span class="dup">· repetida</span>' : ''}<small>${esc(p.t)}${p.u ? ' · ' + esc(p.u) : ''}</small></div><span class="tag t-p">${esc(p.l || 'Sin líder')}</span></div>`).join('');
+  const b = $('pRep'); if (b) b.onclick = quitarRep;
 }
+const pinPlan = () => { const p = $('pin').value.trim(); if (!p) { alertar('Escribe el PIN de administrador (arriba, en "Subir plan del día").'); $('pin').focus(); } return p; };
+async function recargarPlan() { try { await cargar(); } catch (e) {} pintarPlan(); }
+async function quitarRep() {
+  const pin = pinPlan(); if (!pin) return;
+  $('pRep').disabled = true; $('pRep').textContent = 'Quitando repetidas…';
+  try { const r = await call('quitarRepetidas', pin); toast(`🧹 Listo: ${r.antes} → ${r.ahora} pegas`, 'ok');
+    if (r.enDosLideres) alertar(`Quedaron ${r.enDosLideres} pegas asignadas a 2 líderes. Revísalas abajo (salen como "repetida") y quítale la que sobra a un líder.`);
+    await recargarPlan(); }
+  catch (x) { alertar('No se pudo: ' + x.message); pintarPlan(); }
+}
+$('planList').addEventListener('click', e => {
+  const r = e.target.closest('[data-pi]'); if (!r) return;
+  const p = plan[+r.dataset.pi]; pegaEdit = p;
+  $('pgN').value = p.n; $('pgC').value = p.c; $('pgT').value = p.t; $('pgU').value = p.u || ''; $('pgMsg').textContent = '';
+  $('pgL').innerHTML = ['', ...lideres].map(l => `<option value="${esc(l)}"${(p.l || '') === l ? ' selected' : ''}>${l ? esc(l) : 'Sin líder'}</option>`).join('');
+  abrirHoja('hPega');
+});
+$('pgOk').onclick = async () => {
+  const pin = pinPlan(); if (!pin) return;
+  const c = {n: $('pgN').value.trim(), c: $('pgC').value.trim(), t: $('pgT').value.trim(), u: $('pgU').value.trim(), l: $('pgL').value};
+  if (!c.n || !c.t) { $('pgMsg').textContent = 'El N° y el TAG no pueden quedar vacíos'; return; }
+  $('pgOk').disabled = true; $('pgMsg').textContent = 'Guardando…';
+  try { await call('editarPega', pin, {n: pegaEdit.n, t: pegaEdit.t, l: pegaEdit.l || ''}, c); cerrarHoja('hPega'); toast('✅ Pega corregida', 'ok'); await recargarPlan(); }
+  catch (x) { $('pgMsg').textContent = 'Error: ' + x.message; }
+  $('pgOk').disabled = false;
+};
 (() => { const d = new Date(), z = n => String(n).padStart(2, '0'), hoy = `${z(d.getDate())}-${z(d.getMonth() + 1)}-${d.getFullYear()}`; $('fechaPlan').value = hoy; $('exDesde').value = hoy; $('exHasta').value = hoy; })();
 $('exportar').onclick = async () => {
   const de = $('exDesde').value.trim(), ha = $('exHasta').value.trim(), ok = /^\d{2}-\d{2}-\d{4}$/;
@@ -1299,7 +1836,8 @@ $('cargar').onclick = async () => {
 async function cargar() {
   try {
     const r = await call('getInit');
-    plan = r.plan; fecha = r.fecha; lideres = r.lideres || []; estados = {}; r.reps.forEach(x => estados[KEY(x.n, x.t)] = x.e);
+    plan = r.plan; fecha = r.fecha; lideres = r.lideres || [];
+    if (r.pulgadas) { Object.assign(pulgTag, r.pulgadas); try { localStorage.setItem('rh_pulg', JSON.stringify(pulgTag)); } catch (e) {} } estados = {}; r.reps.forEach(x => estados[KEY(x.n, x.t)] = x.e);
     planGuardado = '';
     try { r.guardado = new Date().toISOString(); localStorage.setItem('rh_plan', JSON.stringify(r)); } catch (e) {}
   } catch (e) {
@@ -1358,11 +1896,8 @@ function alVolver() {
     abierta.classList.remove('on'); document.body.style.overflow = ''; return;
   }
   if (document.querySelector('.sheet.on')) { cerrarHoja(); return; }
-  if (['plan','hist','lid'].indexOf(vista) >= 0) { irVista(vistaMain === 'terreno' ? 'oficina' : vistaMain); return; }
-  if (vista !== 'terreno') {                         // 2) si estás en otra pestaña, vuelve a Terreno
-    document.querySelector('nav button[data-v="terreno"]').click(); return;
-  }
-  const p = sel && plan.find(x => x.k === sel);      // 3) en Terreno: pregunta
+  if (['plan','hist','lid','inf'].indexOf(vista) >= 0) { irVista(vistaMain === 'terreno' ? 'oficina' : vistaMain); return; }
+  const p = vista === 'terreno' && sel && plan.find(x => x.k === sel);   // 2) en cualquier pestaña: pregunta ahí mismo
   $('sTxt').textContent = p && (foto || est)
     ? `Tienes el reporte de la pega ${p.n} sin enviar. Si sales, se pierde.`
     : 'Los reportes guardados en el celular no se pierden.';
@@ -1382,14 +1917,16 @@ $('recargar').onclick = () => { msg(''); cargar(); vaciarCola(); };
 
 // ---------- Navegación: 3 pestañas + menú "Más" ----------
 function irVista(v) {
-  vista = v;
+  vista = v; try { localStorage.setItem('rh_vista', v); } catch (e) {}
   if (['terreno','oficina','docs'].indexOf(v) >= 0) vistaMain = v;
   cerrarHoja();
-  document.querySelectorAll('nav button').forEach(x => x.classList.toggle('on', x.dataset.v === v || (x.dataset.v === 'mas' && ['plan','hist','lid'].indexOf(v) >= 0)));
+  document.querySelectorAll('nav button').forEach(x => x.classList.toggle('on', x.dataset.v === v || (x.dataset.v === 'mas' && ['plan','hist','lid','inf'].indexOf(v) >= 0)));
   document.querySelectorAll('section').forEach(s => s.classList.toggle('on', s.id === 'v-' + v));
   if (v === 'oficina') cargarOficina();
   if (v === 'docs') cargarDocs();
   if (v === 'hist') { buscarHist(); cargarHistorial(); }
+  if (v === 'plan') pintarPlan();
+  if (v === 'inf') prepInforme();
   pintarFlota();
   window.scrollTo(0, 0);
 }
@@ -1439,6 +1976,54 @@ $('hExcel').onclick = async () => {
   $('hExcel').disabled = false;
 };
 
+// ---------- Informes Word / Excel con plantilla ----------
+let iRango = 'hoy';
+function prepInforme() {
+  const sel0 = $('iLid').value || (() => { try { return localStorage.getItem('rh_inf_lid'); } catch (e) { return null; } })() || ($('tLider') && $('tLider').value) || '';
+  $('iLid').innerHTML = '<option value="">Todos los líderes</option>' + lideres.map(l => `<option${l === sel0 ? ' selected' : ''}>${esc(l)}</option>`).join('');
+  try { $('iTurno').value = localStorage.getItem('rh_inf_turno') || $('iTurno').value; $('iMand').value = localStorage.getItem('rh_inf_mand') || $('iMand').value; } catch (e) {}
+  if (!$('iDesde').value) { const h = new Date(), z = n => String(n).padStart(2, '0'), iso = d => `${d.getFullYear()}-${z(d.getMonth() + 1)}-${z(d.getDate())}`; $('iHasta').value = iso(h); $('iDesde').value = iso(new Date(h.getTime() - 6 * 864e5)); }
+  $('iMsg').textContent = '';
+}
+function rangoInf() {
+  const h = new Date();
+  if (iRango === 'hoy') return [aTxt(h), aTxt(h)];
+  if (iRango === 'otra') return [deISO($('iDesde').value), deISO($('iHasta').value)];
+  return [aTxt(new Date(h.getTime() - 6 * 864e5)), aTxt(h)];
+}
+document.querySelectorAll('#iRango .chip').forEach(b => b.onclick = () => {
+  iRango = b.dataset.r; document.querySelectorAll('#iRango .chip').forEach(x => x.classList.toggle('on', x === b));
+  $('iFechas').style.display = iRango === 'otra' ? 'grid' : 'none'; });
+['iTurno','iMand','iLid'].forEach(id => $(id).addEventListener('change', () => { try { localStorage.setItem({iTurno:'rh_inf_turno', iMand:'rh_inf_mand', iLid:'rh_inf_lid'}[id], $(id).value.trim()); } catch (e) {} }));
+function bajarArchivo(blob, nombre) {
+  const u = URL.createObjectURL(blob), a = document.createElement('a'); a.href = u; a.download = nombre; document.body.appendChild(a); a.click();
+  setTimeout(() => { URL.revokeObjectURL(u); a.remove(); }, 4000);
+}
+async function hacerInforme(tipo) {
+  const [a, b] = rangoInf(), lider = $('iLid').value, m = (t, c) => { $('iMsg').innerHTML = t; $('iMsg').className = c || ''; };
+  if (!a || !b) return m('Elige las dos fechas', 'err');
+  if (fechaNumC(a) > fechaNumC(b)) return m('La fecha "desde" es posterior a "hasta"', 'err');
+  if (!navigator.onLine) return m('📴 Para armar el informe necesitas señal (trae las pegas del día).', 'err');
+  const btn = $(tipo === 'word' ? 'iWord' : 'iExcel'); btn.disabled = true;
+  m(tipo === 'word' ? '⏳ Armando el Word con las fotos…' : '⏳ Armando el Excel…');
+  try {
+    const d = await call('getInforme', a, b, lider);
+    if (!d.filas.length) { m(`No hay pegas reportadas ${a === b ? 'el ' + a : 'del ' + a + ' al ' + b}${lider ? ' de ' + esc(lider) : ''}.`, 'err'); btn.disabled = false; return; }
+    const op = { lider, desde: a, hasta: b, turno: $('iTurno').value.trim() || 'Turno A', mandante: $('iMand').value.trim() || 'Mandante', foto: INF.recortar };
+    const tramo = (a === b ? a : a + '_al_' + b), quien = lider ? '_' + lider.replace(/[^\wÁÉÍÓÚÑáéíóúñ]+/g, '_') : '';
+    if (tipo === 'word') {
+      const r = await INF.word(d.filas, op); bajarArchivo(r.blob, `Informe_observaciones${quien}_${tramo}.docx`);
+      m(`✅ Listo: ${r.dias} ${r.dias === 1 ? 'día' : 'días'}, ${r.obs} ${r.obs === 1 ? 'equipo' : 'equipos'} con observación o fuera de servicio, ${r.fotos} ${r.fotos === 1 ? 'foto' : 'fotos'}.`, 'ok');
+    } else {
+      const r = await INF.excel(d.filas, op); bajarArchivo(r.blob, `Entrega_de_turno${quien}_${tramo}.xlsx`);
+      m(r.total ? `✅ Listo: ${r.total} ${r.total === 1 ? 'equipo' : 'equipos'} con observación o fuera de servicio.` : '✅ Listo. Ningún equipo quedó con observación ni fuera de servicio 🎉', 'ok');
+    }
+  } catch (e) { m('⚠️ No se pudo armar: ' + esc(e.message), 'err'); }
+  btn.disabled = false;
+}
+$('iWord').onclick = () => hacerInforme('word');
+$('iExcel').onclick = () => hacerInforme('excel');
+
 // ---------- Link para jefatura ----------
 function urlJefatura() { return EN_GOOGLE ? '' : new URL('jefatura.html', location.href.split('#')[0].split('?')[0]).href; }
 $('opJef').onclick = () => {
@@ -1450,6 +2035,9 @@ $('jCopiar').onclick = async () => { try { await navigator.clipboard.writeText($
 $('jCompartir').onclick = async () => { const u = $('jUrl').value; if (navigator.share) { try { await navigator.share({title: 'Red Húmeda · Avance y documentos', text: 'Avance de pegas y documentos del día de Red Húmeda:', url: u}); } catch (e) {} } else window.open('https://wa.me/?text=' + encodeURIComponent('Avance de pegas y documentos del día de Red Húmeda: ' + u), '_blank'); };
 
 $('fotoCam').addEventListener('change', e => { const f = e.target.files[0]; if (!f) return; const dt = new DataTransfer(); dt.items.add(f); $('foto').files = dt.files; $('foto').dispatchEvent(new Event('change')); e.target.value = ''; });
+// al recargar, vuelve a la misma pestaña donde estaba
+(() => { let v = ''; try { v = localStorage.getItem('rh_vista') || ''; } catch (e) {}
+  if (['oficina','docs','plan','hist','lid','inf'].indexOf(v) >= 0) irVista(v); })();
 abrirDB().then(async () => { await refrescarCola(); await cargar(); vaciarCola(); setTimeout(precargarDocs, 1500); });
 window.addEventListener('online', () => setTimeout(precargarDocs, 3000));
 }
