@@ -913,6 +913,8 @@ const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({'&':'&amp;
 const ESPERA = {getInit:12000, getOficina:15000, saveReport:30000, marcarGuia:12000, editarReporte:15000, cargarPlan:30000, exportarExcel:90000, getDocs:15000, getReporte:15000, cambiarFoto:60000, editarPega:20000, borrarPega:20000, quitarRepetidas:30000, editarDoc:90000, getDocsFechas:15000, getContactos:15000, guardarContacto:15000, borrarContacto:15000, getInforme:90000, getHistorial:25000, getJefatura:20000, getDocsCelular:20000, actualizarHistorial:120000, guardarLideres:20000, subirDoc:120000, borrarDoc:15000};
 let sinRed = false;
 // EN_GOOGLE: abierta desde el link de Apps Script. Si no, es la app instalada y habla con la API (config.js)
+// mismo líder aunque esté escrito distinto (tildes, mayúsculas, punto final)
+const normL = x => String(x || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[.\s]+$/, '').replace(/\s+/g, ' ').trim().toLowerCase();
 const EN_GOOGLE = !!(window.google && google.script && google.script.run);
 const API = window.RH_API || '';
 const call = (fn, ...a) => new Promise((res, rej) => {
@@ -1022,12 +1024,12 @@ $('ocultar').addEventListener('change', () => pintarPegas());
 const hecha = p => !!estados[p.k] || cola.some(r => KEY(r.n, r.t) === p.k);
 function pegasVisibles() {
   const l = $('tLider').value, q = $('buscar').value.trim().toLowerCase();
-  return plan.filter(p => (!l || p.l === l) && (!q || (p.n + ' ' + p.c + ' ' + p.t).toLowerCase().indexOf(q) >= 0)
+  return plan.filter(p => (!l || normL(p.l) === normL(l)) && (!q || (p.n + ' ' + p.c + ' ' + p.t).toLowerCase().indexOf(q) >= 0)
     && (tFiltro === 'todas' || p.k === sel || (tFiltro === 'pend' ? !hecha(p) : hecha(p))));
 }
 document.querySelectorAll('#tSeg button').forEach(b => b.onclick = () => { tFiltro = b.dataset.t; document.querySelectorAll('#tSeg button').forEach(x => x.classList.toggle('on', x === b)); pintarPegas(); });
 function pintarPegas() {
-  const delGrupo = plan.filter(p => !$('tLider').value || p.l === $('tLider').value);
+  const delGrupo = plan.filter(p => !$('tLider').value || normL(p.l) === normL($('tLider').value));
   $('pegas').innerHTML = pegasVisibles().map(p => `<button class="pega${sel === p.k ? ' sel' : ''}${recien === p.k ? ' recien' : ''}" data-k="${esc(p.k)}"><span class="n">${esc(p.n)}</span><span class="c">${esc(p.c)}<small>${esc(p.t)} · ${esc(p.u)}</small></span>${chip(p)}</button>`).join('') || `<p class="empty"><span class="ico">${plan.length ? '🔍' : '📋'}</span>${plan.length ? 'No hay pegas con ese filtro.' : 'Aún no hay pegas cargadas para hoy.'}</p>`;
   const h = delGrupo.filter(p => estados[p.k]).length, hq = delGrupo.filter(hecha).length;
   const tb = document.querySelectorAll('#tSeg button');
@@ -1236,7 +1238,7 @@ function pintarOficina() {
   opciones('fTec', tecs, 'Todos');
   const PRIO = {'Fuera de servicio':0, 'Operativo con observación':1, 'No realizada':2, 'Quiebre de programa':3, 'Operativo':4};
   const l = ofi.reps.filter(r => (filtro === 'todas' || (filtro === 'hecha' ? r.guia : !r.guia))
-      && (!fl0 || r.lider === fl0) && (!ft || r.tec === ft) && (!fe || r.e === fe))
+      && (!fl0 || normL(r.lider) === normL(fl0)) && (!ft || r.tec === ft) && (!fe || r.e === fe))
     .sort((a, b) => ord === 'e' ? (PRIO[a.e] - PRIO[b.e] || a.n.localeCompare(b.n))
                   : ord === 'tec' ? (String(a.tec).localeCompare(String(b.tec)) || a.n.localeCompare(b.n))
                   : a.n.localeCompare(b.n));
@@ -1252,7 +1254,7 @@ function pintarOficina() {
     <span class="tag t-${c}">${esc(c === 'obs' ? 'Observación' : r.e)}</span>${r.guia ? '<span class="gok" title="Guía hecha">✓</span>' : ''}</button>`; }).join('') + '</div>'
     : `<p class="vacio"><span class="ico">${filtro === 'pend' && !nf ? '🎉' : '🗂️'}</span>${filtro === 'hecha' ? 'Aún no hay guías marcadas como hechas.' : filtro === 'pend' && !nf ? 'No hay guías pendientes. ¡Todo al día!' : 'No hay reportes con ese filtro.'}</p>`;
   $('sFal2').textContent = anterior ? '' : `(${ofi.plan.filter(p => !por[KEY(p.n, p.t)]).length})`;
-  const f = ofi.plan.filter(p => !por[KEY(p.n, p.t)] && (!fl0 || p.l === fl0));
+  const f = ofi.plan.filter(p => !por[KEY(p.n, p.t)] && (!fl0 || normL(p.l) === normL(fl0)));
   $('faltan').innerHTML = anterior ? '<p class="empty">Para días anteriores no se compara con el plan.</p>' : f.map(p => `<div class="falta"><span><b>${esc(p.n)}</b> ${esc(p.c)}</span><span class="tag t-no">Pendiente</span></div>`).join('') || '<p class="empty"><span class="ico">✅</span>Todas las pegas tienen reporte.</p>';
 }
 // ---- detalle de un reporte (hoja desde abajo) ----
@@ -1464,7 +1466,7 @@ async function precargarDocs() {
 let docsTodos = [], docsSinRed = false;
 function pintarDocs(l0, sinRed) {
   docsTodos = l0; docsSinRed = sinRed;
-  const l = dLiderF && dSec === 'Diario' ? l0.filter(d => (d.lider || '') === dLiderF) : l0;
+  const l = dLiderF && dSec === 'Diario' ? l0.filter(d => normL(d.lider) === normL(dLiderF)) : l0;
   docsL = l;
   if (!l.length) { $('docs').innerHTML = `<p class="vacio"><span class="ico">📂</span>${dLiderF && dSec === 'Diario' && l0.length ? 'No hay documentos de ' + esc(dLiderF) + '.' : sinRed ? 'Sin señal y este celular no tiene guardados documentos de ' + (dSec === 'Diario' ? 'ese día' : 'esta sección') + '.' : dSec === 'Diario' ? 'No hay documentos para ese día.' : 'Aún no hay documentos generales.'}<br>Súbelos con el botón rojo.</p>`; return; }
   $('docs').innerHTML = (sinRed ? '<p class="hint" style="margin:0 0 8px">📴 Sin señal: mostrando lo guardado en el celular.</p>' : '') + l.map(d => {
@@ -1780,7 +1782,7 @@ let pegaEdit = null;
 function pintarPlan() {
   const veces = {}; plan.forEach(p => veces[p.k] = (veces[p.k] || 0) + 1);
   const rep = plan.filter(p => veces[p.k] > 1).length, sinL = plan.filter(p => !p.l).length;
-  const cuenta = lideres.map(x => `${esc(x)}: ${plan.filter(p => p.l === x).length}`).concat(sinL ? [`Sin líder: ${sinL}`] : []).join(' · ');
+  const cuenta = lideres.map(x => `${esc(x)}: ${plan.filter(p => normL(p.l) === normL(x)).length}`).concat(sinL ? [`Sin líder: ${sinL}`] : []).join(' · ');
   $('planList').innerHTML = `<span class="lbl">Plan cargado ${esc(fecha)} · ${plan.length} pegas${rep ? ` · <span style="color:var(--fs)">${rep} repetidas</span>` : ''}</span>`
     + (cuenta ? `<p class="hint" style="margin:0 0 8px">${cuenta}</p>` : '')
     + (rep ? `<button class="btn" id="pRep" style="margin-bottom:8px">🧹 Quitar repetidas (deja cada pega una sola vez)</button>` : '')
@@ -1802,7 +1804,7 @@ $('planList').addEventListener('click', e => {
   const r = e.target.closest('[data-pi]'); if (!r) return;
   const p = plan[+r.dataset.pi]; pegaEdit = p;
   $('pgN').value = p.n; $('pgC').value = p.c; $('pgT').value = p.t; $('pgU').value = p.u || ''; $('pgMsg').textContent = '';
-  $('pgL').innerHTML = ['', ...lideres].map(l => `<option value="${esc(l)}"${(p.l || '') === l ? ' selected' : ''}>${l ? esc(l) : 'Sin líder'}</option>`).join('');
+  $('pgL').innerHTML = ['', ...lideres].map(l => `<option value="${esc(l)}"${normL(p.l) === normL(l) ? ' selected' : ''}>${l ? esc(l) : 'Sin líder'}</option>`).join('');
   abrirHoja('hPega');
 });
 $('pgOk').onclick = async () => {

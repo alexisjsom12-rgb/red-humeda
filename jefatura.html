@@ -76,6 +76,7 @@ select.pick{appearance:auto;font:600 14px Inter,sans-serif;max-width:60%}
 </main>
 <div class="visor" id="visor"><div class="vtop"><span id="vTit"></span><button id="vX">✕ Cerrar</button></div><div class="vbody" id="vBody"></div></div>
 <script>
+const normL = x => String(x || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[.\s]+$/, '').replace(/\s+/g, ' ').trim().toLowerCase();
 (function () {
 const $ = id => document.getElementById(id);
 const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
@@ -105,7 +106,7 @@ function pintar() {
   const ls = datos.lideres || [];
   $('lidF').style.display = tab === 'docs' && ls.length ? 'flex' : 'none';
   $('lidF').innerHTML = ['', ...ls].map(l => `<button class="chip${lid === l ? ' on' : ''}" data-l="${esc(l)}">${l ? esc(l) : 'Todos'}</button>`).join('');
-  const d = (datos.docs || []).filter(x => !lid || (x.lider || '') === lid);
+  const d = (datos.docs || []).filter(x => !lid || normL(x.lider) === normL(lid));
   $('vDocs').innerHTML = d.length ? d.map((x, i) => `<div class="doc" data-doc="${i}">${(x.minis || [])[0] ? `<img class="pv" src="${esc(x.minis[0])}" alt="">` : `<span class="pv">${x.url ? '📎' : '📝'}</span>`}
       <div><span class="cat">${esc(x.cat)}</span><b>${esc(x.tit)}</b><small>${(x.ids || []).length ? x.ids.length + ((x.ids.length > 1) ? ' hojas' : ' hoja') : x.url ? esc(x.nombre || 'archivo') : 'nota'}${x.lider ? ' · ' + esc(x.lider) : x.por ? ' · ' + esc(x.por) : ''}</small></div></div>`).join('')
     : `<p class="vacio"><span>📂</span>${lid ? 'No hay documentos de ' + esc(lid) + ' este día.' : 'No hay documentos subidos para este día.'}</p>`;
@@ -127,7 +128,7 @@ function ver(titulo, html) { $('vTit').textContent = titulo; $('vBody').innerHTM
 $('vX').onclick = () => $('visor').classList.remove('on');
 $('lidF').addEventListener('click', e => { const b = e.target.closest('[data-l]'); if (!b) return; lid = b.dataset.l; pintar(); });
 $('vDocs').addEventListener('click', e => {
-  const c = e.target.closest('[data-doc]'); if (!c) return; const d = (datos.docs || []).filter(x => !lid || (x.lider || '') === lid)[+c.dataset.doc];
+  const c = e.target.closest('[data-doc]'); if (!c) return; const d = (datos.docs || []).filter(x => !lid || normL(x.lider) === normL(lid))[+c.dataset.doc];
   if (!(d.ids || []).length && d.url) { window.open(d.url, '_blank'); return; }
   ver(d.tit, (d.nota ? `<p style="color:#fff;white-space:pre-line;width:100%;max-width:900px">${esc(d.nota)}</p>` : '') + (d.ids || []).map((id, k) => `<small>Hoja ${k + 1} de ${d.ids.length}</small><img src="${G(id)}" alt=""><a class="dl" href="${DL(id)}" target="_blank" rel="noopener">⬇️ Descargar hoja ${k + 1}</a>`).join('') + (d.url ? `<a class="dl" href="${esc(d.url)}" target="_blank" rel="noopener">📎 Abrir ${esc(d.nombre || 'archivo')}</a>` : ''));
 });
