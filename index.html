@@ -376,7 +376,7 @@ h2{margin:16px 2px 12px}
 .area b{display:block;font-size:15px}.area small{color:var(--mut);font-size:12.5px}
 .aficha{background:#eef4ff;border:1px solid #d5e2fb;border-radius:14px;padding:12px 14px;margin-bottom:10px}
 .aficha b{display:block;font-size:16px;margin-bottom:4px}.aficha small{display:block;color:#3b4b66;font-size:13px;margin-top:2px}
-#iEst{flex-wrap:wrap;overflow:visible;row-gap:8px}
+#iEst,#hEst{flex-wrap:wrap;overflow:visible;row-gap:8px}
 .infBtns{display:grid;gap:10px;margin-top:16px}
 .infB{display:flex;align-items:center;gap:14px;width:100%;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;cursor:pointer;font:inherit;color:var(--ink);box-shadow:0 2px 10px rgba(15,40,80,.05);transition:transform .12s,box-shadow .12s}
 .infB:active{transform:scale(.985)}.infB:hover{box-shadow:0 6px 18px rgba(15,40,80,.1)}.infB:disabled{opacity:.55;cursor:wait}
@@ -475,6 +475,8 @@ h2{margin:16px 2px 12px}
   <div class="row2" id="hFechas" style="display:none;margin-bottom:10px"><div><label class="lbl" for="hDesde">Desde</label><input type="date" id="hDesde"></div><div><label class="lbl" for="hHasta">Hasta</label><input type="date" id="hHasta"></div></div>
   <span class="lbl">Estados (puedes marcar varios)</span>
   <div class="chips" id="hEst"><button class="chip on" data-e="Fuera de servicio">🔴 Fuera de servicio</button><button class="chip on" data-e="Operativo con observación">🟡 Con observación</button><button class="chip" data-e="Operativo">🟢 Operativo</button><button class="chip" data-e="No realizada">🟣 No realizada</button></div>
+  <div class="row2" style="margin-top:4px"><div><label class="lbl" for="hTec">Quién lo hizo</label><select id="hTec" class="fsel" style="width:100%!important;min-height:46px"><option value="">Todos</option></select></div>
+    <div><label class="lbl" for="hLid">Líder</label><select id="hLid" class="fsel" style="width:100%!important;min-height:46px"><option value="">Todos</option></select></div></div>
   <div id="hRes"></div>
   <button class="btn" id="hExcel">⬇️ Descargar Excel</button>
   <div id="hMsg" style="margin-top:10px;font-weight:600"></div>
@@ -1972,10 +1974,11 @@ async function buscarHist() {
   if (!a || !b) { $('hRes').innerHTML = '<p class="hint">Elige las dos fechas.</p>'; return; }
   $('hRes').innerHTML = ESQ;
   try {
-    const r = await call('getHistorial', a, b, est); if (yo !== hSeq) return;
+    const r = await call('getHistorial', a, b, est, quienHist()); if (yo !== hSeq) return;
+    pintarQuien(r.tecs || []);
     $('hRes').innerHTML = `<div class="kpis" style="margin-top:4px"><div class="kpi"><b style="color:var(--fs)">${r.fs}</b><small>fuera de servicio</small></div><div class="kpi"><b style="color:#b07800">${r.obs}</b><small>con observación</small></div><div class="kpi"><b>${r.total}</b><small>pegas en total</small></div></div>
       <p class="hint" style="margin:0 0 8px">${a === b ? a : a + ' al ' + b} · <b>${r.encontradas}</b> ${r.encontradas === 1 ? 'pega' : 'pegas'} con ${est.length ? 'los estados marcados' : 'cualquier estado'}${r.encontradas > r.filas.length ? ` (se muestran las ${r.filas.length} más nuevas; el Excel trae todas)` : ''}</p>`
-      + (r.filas.length ? '<div class="lista" style="margin-bottom:12px">' + r.filas.map(f => `<div class="ritem" style="cursor:default">${f.foto ? `<img src="https://drive.google.com/thumbnail?id=${esc(f.foto)}&sz=w200" alt="" loading="lazy">` : '<span class="ph">📷</span>'}<span class="tx"><b>${esc(f.c)}</b><small>${esc(f.f)} · ${esc(f.u)}${f.o ? ' · ' + esc(f.o) : ''}</small></span><span class="tag t-${COD(f.e)}">${esc(CORTO[COD(f.e)])}</span></div>`).join('') + '</div>' : '<p class="vacio"><span class="ico">🎉</span>No hay pegas con esos estados en esas fechas.</p>');
+      + (r.filas.length ? '<div class="lista" style="margin-bottom:12px">' + r.filas.map(f => `<div class="ritem" style="cursor:default">${f.foto ? `<img src="https://drive.google.com/thumbnail?id=${esc(f.foto)}&sz=w200" alt="" loading="lazy">` : '<span class="ph">📷</span>'}<span class="tx"><b>${esc(f.c)}</b><small>${esc(f.f)} · ${esc(f.u)}${f.tec ? ' · 👷 ' + esc(f.tec) : ''}${f.o ? ' · ' + esc(f.o) : ''}</small></span><span class="tag t-${COD(f.e)}">${esc(CORTO[COD(f.e)])}</span></div>`).join('') + '</div>' : '<p class="vacio"><span class="ico">🎉</span>No hay pegas con esos estados en esas fechas.</p>');
   } catch (e) { if (yo === hSeq) $('hRes').innerHTML = `<p class="empty err">No se pudo buscar: ${esc(e.message)}</p>`; }
 }
 document.querySelectorAll('#hRango .chip').forEach(b => b.onclick = () => {
@@ -1984,13 +1987,20 @@ document.querySelectorAll('#hRango .chip').forEach(b => b.onclick = () => {
   if (hRango === 'otra' && !$('hDesde').value) { const h = new Date(), iso = d => d.toISOString().slice(0, 10); $('hHasta').value = iso(h); $('hDesde').value = iso(new Date(h.getTime() - 6 * 864e5)); }
   buscarHist();
 });
-['hDesde','hHasta'].forEach(i => $(i).addEventListener('change', buscarHist));
+['hDesde','hHasta','hTec','hLid'].forEach(i => $(i).addEventListener('change', buscarHist));
+const quienHist = () => ({ tec: $('hTec').value, lider: $('hLid').value });
+function pintarQuien(tecs) {   // técnicos que reportaron en esas fechas + líderes; mantiene lo elegido
+  const t0 = $('hTec').value, l0 = $('hLid').value;
+  const lt = tecs.slice(); if (t0 && !lt.some(x => normL(x) === normL(t0))) lt.unshift(t0);
+  $('hTec').innerHTML = '<option value="">Todos</option>' + lt.map(x => `<option${x === t0 ? ' selected' : ''}>${esc(x)}</option>`).join('');
+  $('hLid').innerHTML = '<option value="">Todos</option>' + lideres.map(x => `<option${x === l0 ? ' selected' : ''}>${esc(x)}</option>`).join('');
+}
 document.querySelectorAll('#hEst .chip').forEach(b => b.onclick = () => { b.classList.toggle('on'); buscarHist(); });
 $('hExcel').onclick = async () => {
   const [a, b] = rangoHist(), est = estHist();
   if (!a || !b) return;
   $('hExcel').disabled = true; $('hMsg').textContent = 'Generando Excel… puede tardar unos segundos'; $('hMsg').className = '';
-  try { const r = await call('exportarExcel', a, b, est); $('hMsg').innerHTML = `✅ ${r.n} ${r.n === 1 ? 'pega' : 'pegas'} · <a href="${esc(r.url)}" target="_blank" rel="noopener" style="color:var(--red)">Descargar ${esc(r.nombre)}.xlsx</a>`; $('hMsg').className = 'ok'; window.open(r.url, '_blank'); }
+  try { const r = await call('exportarExcel', a, b, est, quienHist()); $('hMsg').innerHTML = `✅ ${r.n} ${r.n === 1 ? 'pega' : 'pegas'} · <a href="${esc(r.url)}" target="_blank" rel="noopener" style="color:var(--red)">Descargar ${esc(r.nombre)}.xlsx</a>`; $('hMsg').className = 'ok'; window.open(r.url, '_blank'); }
   catch (e) { $('hMsg').textContent = '⚠️ ' + e.message; $('hMsg').className = 'err'; }
   $('hExcel').disabled = false;
 };
