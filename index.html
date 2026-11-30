@@ -1767,7 +1767,7 @@ function pintarPlan() {
   $('planList').innerHTML = `<span class="lbl">Plan cargado ${esc(fecha)} · ${plan.length} pegas${rep ? ` · <span style="color:var(--fs)">${rep} repetidas</span>` : ''}</span>`
     + (cuenta ? `<p class="hint" style="margin:0 0 8px">${cuenta}</p>` : '')
     + (rep ? `<button class="btn" id="pRep" style="margin-bottom:8px">🧹 Quitar repetidas (deja cada pega una sola vez)</button>` : '')
-    + `<p class="hint" style="margin:0 0 4px">Toca una pega para corregirla o quitarla. Pide el PIN de arriba.</p>`
+    + `<p class="hint" style="margin:0 0 4px">Toca una pega para corregirla. «Quitar repetidas» solo ordena el plan: no borra reportes, fotos ni guías.</p>`
     + plan.map((p, i) => `<div class="prow" data-pi="${i}" style="cursor:pointer"><div class="tx"><b>${esc(p.n)}</b>${esc(p.c)}${veces[p.k] > 1 ? ' <span class="dup">· repetida</span>' : ''}<small>${esc(p.t)}${p.u ? ' · ' + esc(p.u) : ''}</small></div><span class="tag t-p">${esc(p.l || 'Sin líder')}</span></div>`).join('');
   const b = $('pRep'); if (b) b.onclick = quitarRep;
 }
