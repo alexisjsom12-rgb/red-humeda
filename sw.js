@@ -1,5 +1,5 @@
 // Service worker: guarda la app en el celular para que abra sin internet
-const VERSION = 'rh-7776c687';
+const VERSION = 'rh-8e4a6be0';
 const APP = ['./', './index.html', './jefatura.html', './config.js', './manifest.webmanifest', './icon-192.png', './icon-512.png', './icon-maskable.png', './apple-touch-icon.png', './jszip.min.js', './plantillas/informe_observaciones.docx', './plantillas/entrega_turno.xlsx'];
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(VERSION).then(c => c.addAll(APP)).then(() => self.skipWaiting()));

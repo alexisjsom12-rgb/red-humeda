@@ -376,6 +376,7 @@ h2{margin:16px 2px 12px}
 .area b{display:block;font-size:15px}.area small{color:var(--mut);font-size:12.5px}
 .aficha{background:#eef4ff;border:1px solid #d5e2fb;border-radius:14px;padding:12px 14px;margin-bottom:10px}
 .aficha b{display:block;font-size:16px;margin-bottom:4px}.aficha small{display:block;color:#3b4b66;font-size:13px;margin-top:2px}
+#iEst{flex-wrap:wrap;overflow:visible;row-gap:8px}
 .infBtns{display:grid;gap:10px;margin-top:16px}
 .infB{display:flex;align-items:center;gap:14px;width:100%;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;cursor:pointer;font:inherit;color:var(--ink);box-shadow:0 2px 10px rgba(15,40,80,.05);transition:transform .12s,box-shadow .12s}
 .infB:active{transform:scale(.985)}.infB:hover{box-shadow:0 6px 18px rgba(15,40,80,.1)}.infB:disabled{opacity:.55;cursor:wait}
@@ -456,10 +457,12 @@ h2{margin:16px 2px 12px}
   <span class="lbl" style="margin-top:12px">Fechas</span>
   <div class="chips" id="iRango"><button class="chip on" data-r="hoy">Hoy</button><button class="chip" data-r="semana">Últimos 7 días</button><button class="chip" data-r="otra">Elegir…</button></div>
   <div class="row2" id="iFechas" style="display:none;margin-bottom:10px"><div><label class="lbl" for="iDesde">Desde</label><input type="date" id="iDesde"></div><div><label class="lbl" for="iHasta">Hasta</label><input type="date" id="iHasta"></div></div>
-  <div class="row2"><div><label class="lbl" for="iTurno">Turno</label><input type="text" id="iTurno" value="Turno A"></div><div><label class="lbl" for="iMand">Repuestos solicitados a</label><input type="text" id="iMand" value="Mandante"></div></div>
+  <span class="lbl" style="margin-top:4px">Qué incluir (puedes marcar varios)</span>
+  <div class="chips" id="iEst"><button class="chip on" data-e="Fuera de servicio">🔴 Fuera de servicio</button><button class="chip on" data-e="Operativo con observación">🟡 Con observación</button><button class="chip" data-e="rep">🔧 Con repuesto solicitado</button><button class="chip" data-e="Operativo">🟢 Operativo</button><button class="chip" data-e="No realizada">🟣 No realizada</button><button class="chip" data-e="Quiebre de programa">⚪ Quiebre de programa</button></div>
+  <div class="row2" style="margin-top:6px"><div><label class="lbl" for="iTurno">Turno</label><input type="text" id="iTurno" value="Turno A"></div><div><label class="lbl" for="iMand">Repuestos solicitados a</label><input type="text" id="iMand" value="Mandante"></div></div>
   <div class="infBtns">
     <button class="infB" id="iWord"><span class="ic">📄</span><span><b>Informe de observaciones</b><small>Word · una tabla por día con fotos y repuestos</small></span></button>
-    <button class="infB" id="iExcel"><span class="ic">📊</span><span><b>Entrega de turno</b><small>Excel · equipos con observación y fuera de servicio</small></span></button>
+    <button class="infB" id="iExcel"><span class="ic">📊</span><span><b>Entrega de turno</b><small>Excel · último estado de cada equipo marcado arriba</small></span></button>
   </div>
   <div id="iMsg" style="margin-top:12px;font-weight:600"></div>
 </section>
@@ -723,7 +726,13 @@ const INF = (() => {
   const XML = 'http://www.w3.org/XML/1998/namespace';
   const DIAS = ['Domingo', 'Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado'];
   const FS = 'Fuera de servicio', OB = 'Operativo con observación', OK = 'Operativo';
-  const SIGLA = { [OB]: 'OPO', [FS]: 'FS', 'No realizada': 'NR', 'Quiebre de programa': 'QP' };
+  const NR = 'No realizada', QP = 'Quiebre de programa';
+  const SIGLA = { [OB]: 'OPO', [FS]: 'FS', [NR]: 'NR', [QP]: 'QP', [OK]: 'OP' };
+  const ORDEN = [FS, OB, NR, QP, OK];
+  const CORTO = { [FS]: 'Fuera de servicio', [OB]: 'O/obs', [NR]: 'No realizada', [QP]: 'Quiebre de programa', [OK]: 'Operativo' };
+  // filtro: { estados: [...], rep: true/false }. Una pega entra si su estado está marcado o (rep y tiene repuesto solicitado).
+  const FILTRO_STD = { estados: [FS, OB], rep: false };
+  const entra = (x, f) => (f.estados || []).indexOf(x.e) >= 0 || (f.rep && String(x.rps || '').trim() !== '');
   const base = () => (typeof EN_GOOGLE !== 'undefined' && EN_GOOGLE) ? PAGES : '';
   const fNum = f => { const [d, m, y] = String(f).split('-').map(Number); return y * 10000 + m * 100 + d; };
   const serial = f => { const [d, m, y] = String(f).split('-').map(Number); return Math.round((Date.UTC(y, m - 1, d) - Date.UTC(1899, 11, 30)) / 864e5); };
@@ -745,14 +754,15 @@ const INF = (() => {
   }
 
   // ---------- Excel: equipos con observación / fuera de servicio (último estado de cada equipo) ----------
-  function filasExcel(filas) {
+  function filasExcel(filas, f) {
+    f = f || FILTRO_STD;
     const ult = {};
     filas.slice().sort((a, b) => fNum(a.f) - fNum(b.f)).forEach(p => ult[p.t || (p.n + '|' + p.c)] = p);
-    return Object.values(ult).filter(p => p.e === OB || p.e === FS)
-      .sort((a, b) => (a.e === FS ? 0 : 1) - (b.e === FS ? 0 : 1) || fNum(a.f) - fNum(b.f) || String(a.a).localeCompare(String(b.a)));
+    return Object.values(ult).filter(p => entra(p, f))
+      .sort((a, b) => ORDEN.indexOf(a.e) - ORDEN.indexOf(b.e) || fNum(a.f) - fNum(b.f) || String(a.a).localeCompare(String(b.a)));
   }
   async function excel(filas, op) {
-    const z = await plantilla('excel', op.lider), lista = filasExcel(filas);
+    const z = await plantilla('excel', op.lider), lista = filasExcel(filas, op.filtro);
     let hoja = await z.file('xl/worksheets/sheet1.xml').async('string');
     let tabla = await z.file('xl/tables/table1.xml').async('string');
     const celda = (ref, s, v, num) => v === '' || v == null ? `<c r="${ref}" s="${s}"/>`
@@ -823,17 +833,20 @@ const INF = (() => {
       const tbl = proto.cloneNode(true), filasT = hijos(tbl, 'tr');
       body.insertBefore(tbl, ancla); body.insertBefore(doc.createElementNS(W, 'w:p'), ancla);
       const hechas = g.l.filter(x => x.e !== 'No realizada' && x.e !== 'Quiebre de programa');
+      const f = op.filtro || FILTRO_STD;
       const op_ = g.l.filter(x => x.e === OK), ob = g.l.filter(x => x.e === OB), fsL = g.l.filter(x => x.e === FS);
+      const lista = g.l.filter(x => entra(x, f)).sort((a, b) => ORDEN.indexOf(a.e) - ORDEN.indexOf(b.e));
+      const opNota = op_.filter(x => !entra(x, f));   // operativas que no salen como fila van en la nota
       celdaTexto(hijos(filasT[0], 'tc')[0], [[`${g.a}      ${diaSem(g.f)} ${g.f}`]]);
       celdaTexto(hijos(filasT[1], 'tc')[0], [[`Pegas realizadas: ${hechas.length}    Operativas: ${op_.length}    Con observación: ${ob.length}    Fuera de servicio: ${fsL.length}`]]);
       const filaProto = filasT[3].cloneNode(true);
       filasT.slice(3).forEach(tr => tbl.removeChild(tr));
-      if (!fsL.length && !ob.length) tbl.removeChild(filasT[2]);   // sin observaciones: sin encabezado de columnas
-      for (const x of fsL.concat(ob)) {                          // primero fuera de servicio, luego con observación
+      if (!lista.length) tbl.removeChild(filasT[2]);   // sin observaciones: sin encabezado de columnas
+      for (const x of lista) {                                   // fuera de servicio, observación, no realizada, quiebre, operativo
         const tr = filaProto.cloneNode(true); tbl.appendChild(tr); const c = hijos(tr, 'tc');
         celdaTexto(c[0], [[x.n]]);
         celdaTexto(c[1], [[x.c], [x.t]]);
-        celdaTexto(c[2], [[(x.e === FS ? 'Fuera de servicio' : 'O/obs') + ' / ', x.o || '']].concat(x.rps ? [['Repuesto solicitado: ', x.rps]] : []));
+        celdaTexto(c[2], [[(CORTO[x.e] || x.e) + ' / ', x.o || (x.e === OK ? (x.desc || 'sin observaciones') : '')]].concat(x.rps ? [['Repuesto solicitado: ', x.rps]] : []));
         celdaTexto(c[3], [[x.folio || '']]);
         Array.from(c[4].getElementsByTagNameNS(W, 'drawing')).forEach(d => { const r = d.parentNode; r.removeChild(d); });
         const b64 = x.mini && op.foto ? await op.foto(x.mini, ratio) : null;
@@ -844,15 +857,15 @@ const INF = (() => {
           const p0 = hijos(c[4], 'p')[0]; const run = doc.createElementNS(W, 'w:r'); run.appendChild(d); p0.appendChild(run);
         }
       }
-      if (op_.length) {
+      if (opNota.length) {
         const tr = notaProto.cloneNode(true); tbl.appendChild(tr);
-        const ns = op_.map(x => x.n).join(', ');
-        celdaTexto(hijos(tr, 'tc')[0], [['Nota: ', op_.length === 1 ? `1 equipo quedó operativo sin observaciones (pega ${ns}).` : `${op_.length} equipos quedaron operativos sin observaciones (pegas ${ns}).`]]);
+        const ns = opNota.map(x => x.n).join(', ');
+        celdaTexto(hijos(tr, 'tc')[0], [['Nota: ', opNota.length === 1 ? `1 equipo quedó operativo sin observaciones (pega ${ns}).` : `${opNota.length} equipos quedaron operativos sin observaciones (pegas ${ns}).`]]);
       }
     }
     // repuestos solicitados
     hijos(repTbl, 'tr').slice(1).forEach(tr => repTbl.removeChild(tr));
-    const conRep = filas.filter(x => String(x.rps || '').trim()).sort((a, b) => fNum(a.f) - fNum(b.f) || String(a.n).localeCompare(String(b.n), 'es', { numeric: true }));
+    const conRep = filas.filter(x => String(x.rps || '').trim() && entra(x, op.filtro || FILTRO_STD)).sort((a, b) => fNum(a.f) - fNum(b.f) || String(a.n).localeCompare(String(b.n), 'es', { numeric: true }));
     conRep.forEach((x, i) => {
       const tr = repFila.cloneNode(true); repTbl.appendChild(tr); const c = hijos(tr, 'tc');
       celdaTexto(c[0], [[x.n]]); celdaTexto(c[1], [[x.a || '']]);
@@ -874,7 +887,7 @@ const INF = (() => {
     let ct = await z.file('[Content_Types].xml').async('string');
     if (!/Extension="jpg"/i.test(ct)) { ct = ct.replace('<Default ', '<Default Extension="jpg" ContentType="image/jpeg"/><Default '); z.file('[Content_Types].xml', ct); }
     return { blob: await z.generateAsync({ type: op.tipo || 'blob', mimeType: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document', compression: 'DEFLATE' }),
-             dias: grupos.length, obs: filas.filter(x => x.e === OB || x.e === FS).length, fotos: nFoto };
+             dias: grupos.length, obs: filas.filter(x => entra(x, op.filtro || FILTRO_STD)).length, fotos: nFoto };
   }
   // foto chica recortada a la medida del recuadro de la plantilla (en el navegador)
   function recortar(src, ratio) {
@@ -1995,6 +2008,14 @@ document.querySelectorAll('#iRango .chip').forEach(b => b.onclick = () => {
   iRango = b.dataset.r; document.querySelectorAll('#iRango .chip').forEach(x => x.classList.toggle('on', x === b));
   $('iFechas').style.display = iRango === 'otra' ? 'grid' : 'none'; });
 ['iTurno','iMand','iLid'].forEach(id => $(id).addEventListener('change', () => { try { localStorage.setItem({iTurno:'rh_inf_turno', iMand:'rh_inf_mand', iLid:'rh_inf_lid'}[id], $(id).value.trim()); } catch (e) {} }));
+// qué incluir: se recuerda en el celular
+function filtroInf() {
+  const on = [...document.querySelectorAll('#iEst .chip.on')].map(b => b.dataset.e);
+  return { estados: on.filter(e => e !== 'rep'), rep: on.indexOf('rep') >= 0 };
+}
+try { const g = JSON.parse(localStorage.getItem('rh_inf_est') || 'null'); if (g && g.length) document.querySelectorAll('#iEst .chip').forEach(b => b.classList.toggle('on', g.indexOf(b.dataset.e) >= 0)); } catch (e) {}
+$('iEst').addEventListener('click', e => { const b = e.target.closest('.chip'); if (!b) return; b.classList.toggle('on');
+  try { localStorage.setItem('rh_inf_est', JSON.stringify([...document.querySelectorAll('#iEst .chip.on')].map(x => x.dataset.e))); } catch (x) {} });
 function bajarArchivo(blob, nombre) {
   const u = URL.createObjectURL(blob), a = document.createElement('a'); a.href = u; a.download = nombre; document.body.appendChild(a); a.click();
   setTimeout(() => { URL.revokeObjectURL(u); a.remove(); }, 4000);
@@ -2004,19 +2025,21 @@ async function hacerInforme(tipo) {
   if (!a || !b) return m('Elige las dos fechas', 'err');
   if (fechaNumC(a) > fechaNumC(b)) return m('La fecha "desde" es posterior a "hasta"', 'err');
   if (!navigator.onLine) return m('📴 Para armar el informe necesitas señal (trae las pegas del día).', 'err');
+  const filtro = filtroInf();
+  if (!filtro.estados.length && !filtro.rep) return m('Marca al menos un tipo en "Qué incluir"', 'err');
   const btn = $(tipo === 'word' ? 'iWord' : 'iExcel'); btn.disabled = true;
   m(tipo === 'word' ? '⏳ Armando el Word con las fotos…' : '⏳ Armando el Excel…');
   try {
-    const d = await call('getInforme', a, b, lider);
+    const d = await call('getInforme', a, b, lider, filtro);
     if (!d.filas.length) { m(`No hay pegas reportadas ${a === b ? 'el ' + a : 'del ' + a + ' al ' + b}${lider ? ' de ' + esc(lider) : ''}.`, 'err'); btn.disabled = false; return; }
-    const op = { lider, desde: a, hasta: b, turno: $('iTurno').value.trim() || 'Turno A', mandante: $('iMand').value.trim() || 'Mandante', foto: INF.recortar };
+    const op = { lider, desde: a, hasta: b, turno: $('iTurno').value.trim() || 'Turno A', mandante: $('iMand').value.trim() || 'Mandante', foto: INF.recortar, filtro };
     const tramo = (a === b ? a : a + '_al_' + b), quien = lider ? '_' + lider.replace(/[^\wÁÉÍÓÚÑáéíóúñ]+/g, '_') : '';
     if (tipo === 'word') {
       const r = await INF.word(d.filas, op); bajarArchivo(r.blob, `Informe_observaciones${quien}_${tramo}.docx`);
-      m(`✅ Listo: ${r.dias} ${r.dias === 1 ? 'día' : 'días'}, ${r.obs} ${r.obs === 1 ? 'equipo' : 'equipos'} con observación o fuera de servicio, ${r.fotos} ${r.fotos === 1 ? 'foto' : 'fotos'}.`, 'ok');
+      m(`✅ Listo: ${r.dias} ${r.dias === 1 ? 'día' : 'días'}, ${r.obs} ${r.obs === 1 ? 'pega' : 'pegas'} de los tipos marcados, ${r.fotos} ${r.fotos === 1 ? 'foto' : 'fotos'}.`, 'ok');
     } else {
       const r = await INF.excel(d.filas, op); bajarArchivo(r.blob, `Entrega_de_turno${quien}_${tramo}.xlsx`);
-      m(r.total ? `✅ Listo: ${r.total} ${r.total === 1 ? 'equipo' : 'equipos'} con observación o fuera de servicio.` : '✅ Listo. Ningún equipo quedó con observación ni fuera de servicio 🎉', 'ok');
+      m(r.total ? `✅ Listo: ${r.total} ${r.total === 1 ? 'equipo' : 'equipos'} de los tipos marcados.` : '✅ Listo. Ningún equipo de los tipos marcados en esas fechas.', 'ok');
     }
   } catch (e) { m('⚠️ No se pudo armar: ' + esc(e.message), 'err'); }
   btn.disabled = false;
