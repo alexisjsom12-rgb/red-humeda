@@ -59,6 +59,64 @@ h2::after{content:"";display:block;width:36px;height:3px;background:var(--red);m
 .est2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 details.repd summary{cursor:pointer;font:600 14px Montserrat,sans-serif;color:var(--navy);padding:6px 0}
 details.repd input{margin-top:8px}
+.t-up{background:#e7eefc;color:#2456b8}
+.lids{display:flex;gap:12px;overflow-x:auto;padding:4px 2px 10px;margin:6px -2px 2px;scrollbar-width:none}
+.lids::-webkit-scrollbar,.fechas::-webkit-scrollbar{display:none}
+.lid1{flex:none;background:none;border:0;padding:0;display:flex;flex-direction:column;align-items:center;gap:3px;cursor:pointer;font:600 12px Inter,sans-serif;color:var(--mut);width:70px}
+.lid1 .aro{width:60px;height:60px;border-radius:50%;padding:3px;background:conic-gradient(var(--ok) var(--p),#d9dce5 0)}
+.lid1 .aro b{display:flex;width:100%;height:100%;border-radius:50%;background:var(--navy);color:#fff;align-items:center;justify-content:center;font:700 16px Montserrat,sans-serif;border:3px solid var(--bg)}
+.lid1.on{color:var(--ink)}.lid1.on .aro b{background:var(--red)}
+.lid1 span.nm{max-width:70px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.lid1 small{font-size:11px;color:var(--mut);font-weight:500;margin-top:-3px}
+.fechas{display:flex;gap:8px;overflow-x:auto;padding:0 2px 10px;scrollbar-width:none}
+.fe{flex:none;border:1.5px solid var(--line);background:#fff;border-radius:14px;padding:6px 10px;text-align:center;cursor:pointer;font:600 12.5px Inter,sans-serif;color:var(--ink);min-width:58px;line-height:1.25}
+.fe small{display:block;font-size:11px;color:var(--mut);font-weight:500}
+.fe.on{background:var(--navy);border-color:var(--navy);color:#fff}.fe.on small{color:#c3c8d8}
+.avc{background:var(--card);border-radius:14px;padding:12px 14px;margin:0 0 10px;box-shadow:0 1px 6px rgba(20,30,60,.05)}
+.avc:empty{display:none}
+.avc .t{display:flex;justify-content:space-between;font-weight:600;font-size:14px}.avc .t span{color:var(--mut);font-weight:500}
+.avc .br{height:8px;background:#eceef3;border-radius:8px;margin-top:8px;overflow:hidden}
+.avc .br i{display:block;height:100%;background:linear-gradient(90deg,#1d8a4e,#35b06c);border-radius:8px;transition:width .5s}
+.sec2{font:700 12.5px Montserrat,sans-serif;color:var(--mut);text-transform:uppercase;letter-spacing:.4px;margin:12px 2px 6px}
+.plegar{display:flex;justify-content:space-between;align-items:center;width:100%;background:var(--card);border:0;border-radius:12px;padding:13px 14px;font:600 14px Inter,sans-serif;color:var(--ink);cursor:pointer;margin:12px 0 8px;box-shadow:0 1px 6px rgba(20,30,60,.05)}
+.plegar i{font-style:normal;transition:transform .2s;color:var(--mut)}.plegar.abierto i{transform:rotate(180deg)}
+.plegar[hidden]{display:none}
+.ftop{display:flex;gap:8px;align-items:center;margin-bottom:10px;flex-wrap:wrap}
+.ftop:empty{display:none}
+.ftop .buscar{flex:1;min-width:140px}
+.dgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;margin-bottom:6px}
+.dcard{border:0;padding:0;background:var(--card);border-radius:14px;overflow:hidden;text-align:left;cursor:pointer;box-shadow:0 1px 6px rgba(20,30,60,.07);font:inherit;color:inherit;display:flex;flex-direction:column}
+.dcard:active{transform:scale(.985)}
+.dmin{height:110px;display:flex;align-items:center;justify-content:center;position:relative;background:#eef0f5;font-size:30px;overflow:hidden}
+.dmin.art{background:#fde3e7}.dmin.chk{background:#e2f3e9}.dmin.apr{background:#e6f6f7}.dmin.cha{background:#e7eefc}
+.dmin img{width:100%;height:100%;object-fit:cover;object-position:top}
+.dmin i{position:absolute;right:6px;bottom:6px;font-style:normal;font-size:11px;font-weight:700;background:rgba(0,0,0,.6);color:#fff;border-radius:8px;padding:1px 7px}
+.dtx{display:block;padding:8px 10px 10px}.dtx b{display:block;font-size:13.5px;line-height:1.25}.dtx small{color:var(--mut);font-size:11.5px}
+.vbar{display:flex;gap:4px;width:100%;max-width:900px;margin:2px 0 6px}.vbar i{flex:1;height:3px;border-radius:3px;background:rgba(255,255,255,.3)}.vbar i.on{background:#fff}
+.vpag{position:relative;width:100%;max-width:900px}
+.vz{position:absolute;top:0;bottom:0;width:30%;cursor:pointer}.vz.izq{left:0}.vz.der{right:0}
+.vacc{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin:12px 0 30px}
+@media (min-width:900px){.dgrid{grid-template-columns:repeat(auto-fill,minmax(190px,1fr))}}
+.nb{background:var(--red);color:#fff;border-radius:10px;padding:0 6px;font-size:11px;margin-left:2px}
+input.err{border-color:var(--red)!important;background:#fff5f6!important}
+.fact{border:0;background:var(--navy);color:#fff;border-radius:20px;padding:7px 11px;font:600 12.5px Inter,sans-serif;cursor:pointer}
+.yo{max-width:150px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ptr{height:0;overflow:hidden;display:flex;align-items:center;justify-content:center;color:var(--mut);font-size:13px;font-weight:600;transition:height .2s}
+@media (min-width:900px){.lids{flex-wrap:wrap;overflow:visible}.fechas{flex-wrap:wrap}}
+.pend.up{background:#e7eefc;color:#2456b8;border-color:#cfdcf7}
+.pend .spin,.spin{display:inline-block;width:13px;height:13px;border:2px solid currentColor;border-right-color:transparent;border-radius:50%;animation:gira .8s linear infinite;vertical-align:-2px;margin-right:7px}
+@keyframes gira{to{transform:rotate(360deg)}}
+.enviada{position:fixed;inset:0;z-index:80;background:linear-gradient(180deg,#1d8a4e,#147041);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:30px;opacity:0;pointer-events:none;transition:opacity .18s}
+.enviada.off{background:linear-gradient(180deg,#b7790a,#94600a)}
+.enviada.on{opacity:1;pointer-events:auto}
+.enviada .check{width:118px;height:118px;border-radius:50%;background:rgba(255,255,255,.18);display:flex;align-items:center;justify-content:center;margin-bottom:18px}
+.enviada .check svg{width:68px;height:68px}
+.enviada .check path{stroke:#fff;stroke-width:6;fill:none;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:70;stroke-dashoffset:70}
+.enviada.on .check path{animation:dibuja .45s .1s forwards}.enviada.on .check{animation:pop .35s}
+@keyframes dibuja{to{stroke-dashoffset:0}}@keyframes pop{0%{transform:scale(.6)}80%{transform:scale(1.08)}100%{transform:scale(1)}}
+.enviada h2{font:800 26px Montserrat,sans-serif;margin:0 0 6px;color:#fff}.enviada p{margin:0 0 24px;opacity:.95;max-width:320px}
+.enviada .lb{display:block;width:100%;max-width:320px;border:0;border-radius:14px;padding:15px;font:700 16px Montserrat,sans-serif;background:#fff;color:#147041;cursor:pointer;margin-top:10px}
+.enviada.off .lb{color:#94600a}.enviada .lb.sec{background:rgba(255,255,255,.16);color:#fff}
 .t-ok{background:var(--okb);color:var(--ok)}.t-obs{background:var(--obsb);color:var(--obs)}.t-fs{background:var(--fsb);color:var(--fs)}.t-no{background:#eceef3;color:var(--mut)}.t-q{background:var(--obsb);color:var(--obs)}
 .foto{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:64px;border:2px dashed var(--gris);border-radius:12px;font-weight:600;cursor:pointer;color:var(--navy);background:#f8f9fb}
 .foto:hover{border-color:var(--navy)}
@@ -327,6 +385,7 @@ h2{margin:16px 2px 12px}
 .pch button.on{background:var(--navy);color:#fff;border-color:var(--navy)}
 .sheet .repd{margin:12px 0 4px}
 .sheet #guardar{margin-top:10px}
+a.op{text-decoration:none}
 .op{display:flex;align-items:center;gap:14px;width:100%;padding:13px 4px;border:0;border-bottom:1px solid #f0f1f4;background:none;text-align:left;font:inherit;color:var(--ink);cursor:pointer}
 .op:last-child{border-bottom:0}
 .op .ic{width:42px;height:42px;border-radius:12px;background:#f3f4f7;display:grid;place-items:center;font-size:20px;flex:none}
@@ -410,30 +469,34 @@ h2{margin:16px 2px 12px}
   <div class="franja"></div>
 </header>
 
-<div class="net"><span class="dot"></span><b id="netTxt">Con señal</b><button class="mini" id="recargar">↻ Actualizar</button></div>
+<div class="net"><span class="dot"></span><b id="netTxt">Con señal</b><button class="mini yo" id="yo" title="Tu nombre">👷 <span id="yoTxt">Tu nombre</span></button><button class="mini" id="recargar">↻ Actualizar</button></div>
+<div class="ptr" id="ptr"><span class="spin"></span>Actualizando…</div>
 <div class="pend" id="pend"></div>
 
 <section id="v-terreno" class="on">
-  <div class="tchips">
-    <label class="chip csel"><span>👷</span><select id="tLider" aria-label="Líder"></select></label>
-    <label class="chip cin"><span>🙋</span><input type="text" id="tec" placeholder="Tu nombre" aria-label="Técnico"></label>
-  </div>
-  <div class="seg" id="tSeg"><button data-t="pend" class="on">Pendientes</button><button data-t="rep">Reportadas</button><button data-t="todas">Todas</button></div>
+  <div class="lids" id="tLids"></div><select id="tLider" aria-label="Líder" hidden></select>
+  <div class="avc" id="avance"></div>
   <input type="text" id="buscar" class="buscar" placeholder="🔍 Buscar N° o componente">
-  <input type="checkbox" id="ocultar" hidden><div id="avance" hidden></div>
+  <input type="checkbox" id="ocultar" hidden>
+  <div class="sec2" id="tPendTit">Pendientes</div>
   <div class="lista pegas" id="pegas"><div class="esq"><i></i><i></i><i></i><i></i></div></div>
+  <button class="plegar" id="tPleg" type="button"><span id="tPlegTxt">✅ Reportadas</span><i>⌄</i></button>
+  <div class="lista pegas" id="pegasHechas" hidden></div>
 </section>
 
 <section id="v-oficina">
-  <div class="otop"><h2>Oficina</h2><select id="ofFecha" class="fsel" aria-label="Día"></select></div>
+  <div class="otop"><h2>Oficina</h2><select id="ofFecha" class="fsel" aria-label="Día" hidden></select></div>
+  <div class="fechas" id="ofDias"></div>
+  <div class="lids" id="oLids"></div>
   <p class="hint" id="ofNota" style="display:none;margin:-6px 0 10px">Día anterior: se muestran los reportes recibidos ese día.</p>
   <div class="kpis">
     <button class="kpi" data-k="Fuera de servicio"><b id="kFs" style="color:var(--fs)">–</b><small>fuera de servicio</small></button>
     <button class="kpi" data-k="Operativo con observación"><b id="kOb" style="color:#b07800">–</b><small>con observación</small></button>
     <button class="kpi" data-k="sin"><b id="sFal">–</b><small>sin reporte</small></button>
   </div>
-  <div class="seg filt"><button class="fb on" data-f="pend">Guía pendiente</button><button class="fb" data-f="hecha">Guía hecha</button><button class="fb" data-f="todas">Todas</button></div>
-  <div class="ofil"><span id="ofRes"></span><button class="mini" id="ofFiltros">⚙️ Filtros</button></div>
+  <div class="ftop"><input type="text" id="ofBus" class="buscar" placeholder="🔍 Buscar N°, equipo o TAG" style="margin:0"><button class="mini fbtn" id="ofFiltros">⚙️ Filtros</button></div>
+  <div class="ftop" id="ofAct"></div>
+  <div class="ofil"><span id="ofRes"></span></div>
   <div id="reps"><div class="esq"><i></i><i></i><i></i><i></i></div></div>
   <details class="faltd" id="faltd"><summary>Pegas sin reporte <b id="sFal2"></b></summary><div id="faltan"></div></details>
   <span hidden><b id="sRep"></b><b id="sGui"></b></span>
@@ -442,11 +505,11 @@ h2{margin:16px 2px 12px}
 <section id="v-docs">
   <div class="otop"><h2>Panel informativo</h2><span class="tag t-ok">✓ Sin señal también</span></div>
   <div class="seg dsec"><button class="fb on" data-d="Diario">Del día</button><button class="fb" data-d="General">Generales</button><button class="fb" data-d="Contactos">📍 Áreas</button></div>
-  <div class="ofil" id="dFechaCard"><span id="dFechaTxt"></span><select id="dFechaSel" class="fsel" aria-label="Día"></select><input type="hidden" id="dFecha"></div>
-  <div class="chips" id="dLidF"></div>
+  <div id="dFechaCard"><span id="dFechaTxt" hidden></span><select id="dFechaSel" class="fsel" aria-label="Día" hidden></select><input type="hidden" id="dFecha"><div class="fechas" id="dDias"></div></div>
+  <div class="lids" id="dLidF"></div>
   <div id="contactos" style="display:none"></div>
   <div id="docs"><div class="esq"><i></i><i></i><i></i><i></i></div></div>
-  <button class="fab" id="dNuevo">📷 Subir documento</button>
+  <button class="fab" id="dNuevo">＋ Subir</button>
 </section>
 
 <section id="v-inf">
@@ -542,6 +605,8 @@ h2{margin:16px 2px 12px}
   <div class="editAviso" id="editAviso" style="display:none">✏️ Corrigiendo un reporte ya enviado. Cambia lo que necesites; la foto es opcional.
     <label class="lbl" for="rTag" style="margin:10px 0 4px;color:#7a5200">TAG del equipo</label><input type="text" id="rTag" autocomplete="off">
     <span id="rTagAviso" style="display:none;margin-top:6px;font-weight:600">⚠️ Cambiar el TAG queda registrado y Oficina lo verá marcado.</span></div>
+  <label class="lbl" for="tec" style="margin-top:4px">Tu nombre (quién lo hizo) <small style="color:var(--red);font-weight:600">· obligatorio</small></label>
+  <input type="text" id="tec" placeholder="Ej: Leopoldo Rojas" autocomplete="name" aria-label="Técnico" style="margin-bottom:10px">
   <div class="fotos2"><label class="foto"><input type="file" id="fotoCam" accept="image/*" capture="environment">📷 Tomar foto</label><label class="foto"><input type="file" id="foto" accept="image/*">🖼️ Galería</label></div>
   <img id="prev" alt="Foto del componente"><div class="fotoOk" id="fotoOk">✓ Foto lista</div>
   <span class="lbl">Estado</span>
@@ -608,6 +673,7 @@ h2{margin:16px 2px 12px}
 <div class="sheet" id="hMas" role="dialog" aria-label="Más opciones">
   <div class="asa"></div>
   <button class="op" data-ir="hist"><span class="ic">📊</span><span><b>Historial de pegas</b><small>Elegir fechas y estados · Excel para el informe</small></span></button>
+  <a class="op" id="irEsc" href="escaner.html"><span class="ic">📷</span><span><b>Escanear guías</b><small>Varias fotos · recorte automático · un PDF por guía</small></span></a>
   <button class="op" data-ir="inf"><span class="ic">📄</span><span><b>Informes Word / Excel</b><small>Informe de observaciones con fotos · Entrega de turno</small></span></button>
   <button class="op" data-ir="plan"><span class="ic">📋</span><span><b>Subir plan del día</b><small>Pegar el plan y repartirlo por líder</small></span></button>
   <button class="op" id="opJef"><span class="ic">🔗</span><span><b>Link para jefatura</b><small>Solo documentos del día y avance de pegas</small></span></button>
@@ -657,7 +723,7 @@ h2{margin:16px 2px 12px}
   <p class="hint" style="margin:10px 0 0">Marca uno o varios tipos y saca la foto de cada uno.</p>
   <input type="file" id="dCam" accept="image/*" capture="environment" hidden><input type="file" id="dGal" accept="image/*" multiple hidden>
   <div id="dPags"></div>
-  <label class="chk" style="margin-top:8px"><input type="checkbox" id="dScan" checked> ✨ Modo escáner (hoja blanca y letra nítida)</label>
+  <input type="checkbox" id="dScan" hidden><p class="hint" style="margin:6px 0 0">La foto se sube tal cual, con sus colores normales.</p>
   <div class="dauto"><span>📄 <b id="dTitTxt"></b></span><button class="mini" id="dEditar">Cambiar</button></div>
   <div id="dMasBox" style="display:none">
     <label class="lbl" for="dTit">Título</label><input type="text" id="dTit">
@@ -670,6 +736,15 @@ h2{margin:16px 2px 12px}
   <div id="dPinBox"><label class="lbl" for="dPin">PIN para subir (se pide una sola vez)</label><input type="text" id="dPin" inputmode="numeric" autocomplete="off"></div>
   <p id="dMsg" class="err" style="min-height:20px;margin:8px 0;font-weight:600"></p>
   <div style="display:grid;gap:8px"><button class="btn" id="dOk">Subir</button><button class="btn sec" id="dCancel">Cancelar</button></div>
+</div>
+
+<div class="enviada" id="listo" role="dialog" aria-live="assertive">
+  <div class="check"><svg viewBox="0 0 64 64"><path d="M16 33 L28 45 L49 21"/></svg></div>
+  <h2 id="lTit">Pega enviada</h2>
+  <p id="lSub"></p>
+  <p id="lFin" style="display:none;font-weight:700">🎉 ¡Terminaste todas las pegas de tu grupo!</p>
+  <button class="lb" id="lSig">Siguiente pega →</button>
+  <button class="lb sec" id="lVolver">Volver a la lista</button>
 </div>
 
 <div class="modal" id="mPulg"><div class="card" style="text-align:center">
@@ -953,8 +1028,10 @@ let cola = [];
 
 function pintarCola() {
   $('pend').style.display = cola.length ? 'block' : 'none';
-  $('pend').textContent = cola.length === 1 ? '📦 1 reporte guardado en el celular, se enviará solo al volver la señal' : `📦 ${cola.length} reportes guardados en el celular, se enviarán solos al volver la señal`;
   const off = !navigator.onLine || sinRed;
+  $('pend').classList.toggle('up', !off);
+  $('pend').innerHTML = off ? (cola.length === 1 ? '📦 1 pega guardada en el celular · se envía sola al volver la señal' : `📦 ${cola.length} pegas guardadas en el celular · se envían solas al volver la señal`)
+    : `<span class="spin"></span>Subiendo ${cola.length} ${cola.length === 1 ? 'pega' : 'pegas'}… puedes seguir trabajando`;
   let g = '';
   if (planGuardado) { const d = new Date(planGuardado), z = n => String(n).padStart(2, '0'); if (!isNaN(d)) g = ` · plan guardado ${z(d.getDate())}-${z(d.getMonth() + 1)} ${z(d.getHours())}:${z(d.getMinutes())}`; }
   $('netTxt').textContent = off ? 'Sin señal · trabajando sin conexión' + g : 'Con señal';
@@ -967,23 +1044,29 @@ async function vaciarCola() {
   enviando = true;
   try {
     const l = await listar();
-    for (const it of l) { const d = Object.assign({}, it); delete d.id; await call('saveReport', d); await quitar(it.id); estados[KEY(it.n, it.t)] = d.estado; }
-    if (l.length) msg(`✅ ${l.length} ${l.length === 1 ? 'reporte pendiente enviado' : 'reportes pendientes enviados'}`, 'ok');
+    for (const it of l) { const d = Object.assign({}, it); delete d.id; await call('saveReport', d); await quitar(it.id); estados[KEY(it.n, it.t)] = d.estado;
+      cola = cola.filter(x => x.id !== it.id); pintarCola(); pintarPegas(); }
+    if (l.length > 1 || (l.length && !$('listo').classList.contains('on'))) toast(`✅ ${l.length === 1 ? 'Pega enviada a la oficina' : l.length + ' pegas enviadas a la oficina'}`, 'ok');
   } catch (e) {}
   enviando = false; refrescarCola();
 }
 window.addEventListener('online', () => { sinRed = false; pintarCola(); vaciarCola(); cargar(); });
 window.addEventListener('offline', pintarCola);
-setInterval(vaciarCola, 60000);
+setInterval(vaciarCola, 30000);
 
 // ---------- Terreno ----------
 try { $('tec').value = localStorage.getItem('rh_tec') || ''; } catch (e) {}
-$('tec').addEventListener('change', () => { try { localStorage.setItem('rh_tec', $('tec').value.trim()); } catch (e) {} });
+$('tec').addEventListener('change', () => { try { localStorage.setItem('rh_tec', $('tec').value.trim()); } catch (e) {} pintarYo(); });
+$('tec').addEventListener('input', pintarYo);
+function pintarYo() { const n = $('tec').value.trim(); $('yoTxt').textContent = n ? n.split(' ')[0] : 'Tu nombre'; }
+$('yo').onclick = () => { const n = prompt('Tu nombre (quién hace las pegas):', $('tec').value.trim()); if (n === null) return; $('tec').value = n.trim(); $('tec').dispatchEvent(new Event('change')); };
+pintarYo();
 
 function chip(p) {
   const e = estados[p.k];
-  if (e) { const c = COD(e); return `<span class="tag t-${c}">${CORTO[c]}</span>`; }
-  if (cola.some(r => KEY(r.n, r.t) === p.k)) return '<span class="tag t-q">En celular</span>';
+  const enC = cola.some(r => KEY(r.n, r.t) === p.k);
+  if (e && !enC) { const c = COD(e); return `<span class="tag t-${c}">${CORTO[c]}</span>`; }
+  if (cola.some(r => KEY(r.n, r.t) === p.k)) return (!navigator.onLine || sinRed) ? '<span class="tag t-q">📦 En celular</span>' : '<span class="tag t-up">🕓 Subiendo</span>';
   return '<span class="tag t-no">Pendiente</span>';
 }
 function opciones(sel, lista, todos) {
@@ -1024,25 +1107,42 @@ $('tLider').addEventListener('change', () => { try { localStorage.setItem('rh_li
 $('buscar').addEventListener('input', () => pintarPegas());
 $('ocultar').addEventListener('change', () => pintarPegas());
 const hecha = p => !!estados[p.k] || cola.some(r => KEY(r.n, r.t) === p.k);
-function pegasVisibles() {
+function pegasVisibles() {   // del líder elegido y la búsqueda; pendientes y reportadas van en secciones distintas
   const l = $('tLider').value, q = $('buscar').value.trim().toLowerCase();
-  return plan.filter(p => (!l || normL(p.l) === normL(l)) && (!q || (p.n + ' ' + p.c + ' ' + p.t).toLowerCase().indexOf(q) >= 0)
-    && (tFiltro === 'todas' || p.k === sel || (tFiltro === 'pend' ? !hecha(p) : hecha(p))));
+  return plan.filter(p => (!l || normL(p.l) === normL(l)) && (!q || (p.n + ' ' + p.c + ' ' + p.t).toLowerCase().indexOf(q) >= 0));
 }
-document.querySelectorAll('#tSeg button').forEach(b => b.onclick = () => { tFiltro = b.dataset.t; document.querySelectorAll('#tSeg button').forEach(x => x.classList.toggle('on', x === b)); pintarPegas(); });
+const itemPega = p => `<button class="pega${sel === p.k ? ' sel' : ''}${recien === p.k ? ' recien' : ''}" data-k="${esc(p.k)}"><span class="n">${esc(p.n)}</span><span class="c">${esc(p.c)}<small>${esc(p.t)} · ${esc(p.u)}</small></span>${chip(p)}</button>`;
+let hechasAbiertas = false;
 function pintarPegas() {
   const delGrupo = plan.filter(p => !$('tLider').value || normL(p.l) === normL($('tLider').value));
-  $('pegas').innerHTML = pegasVisibles().map(p => `<button class="pega${sel === p.k ? ' sel' : ''}${recien === p.k ? ' recien' : ''}" data-k="${esc(p.k)}"><span class="n">${esc(p.n)}</span><span class="c">${esc(p.c)}<small>${esc(p.t)} · ${esc(p.u)}</small></span>${chip(p)}</button>`).join('') || `<p class="empty"><span class="ico">${plan.length ? '🔍' : '📋'}</span>${plan.length ? 'No hay pegas con ese filtro.' : 'Aún no hay pegas cargadas para hoy.'}</p>`;
-  const h = delGrupo.filter(p => estados[p.k]).length, hq = delGrupo.filter(hecha).length;
-  const tb = document.querySelectorAll('#tSeg button');
-  tb[0].textContent = `Pendientes (${delGrupo.length - hq})`; tb[1].textContent = `Reportadas (${hq})`; tb[2].textContent = 'Todas';
-  if (plan.length && tFiltro === 'pend' && delGrupo.length && hq === delGrupo.length && !$('buscar').value) $('pegas').innerHTML = '<p class="empty"><span class="ico">🎉</span>¡Todas las pegas de tu grupo están reportadas!</p>';
+  const vis = pegasVisibles(), pend = vis.filter(p => !hecha(p)), hechas = vis.filter(hecha).reverse();
+  const hq = delGrupo.filter(hecha).length, h = delGrupo.filter(p => estados[p.k]).length;
+  $('tPendTit').textContent = `Pendientes (${pend.length})`;
+  $('pegas').innerHTML = pend.map(itemPega).join('') || (plan.length
+    ? (delGrupo.length && hq === delGrupo.length && !$('buscar').value ? '<p class="empty"><span class="ico">🎉</span>¡Todas las pegas de tu grupo están reportadas!</p>' : `<p class="empty"><span class="ico">${$('buscar').value ? '🔍' : '✅'}</span>${$('buscar').value ? 'No hay pegas pendientes con esa búsqueda.' : 'No quedan pegas pendientes.'}</p>`)
+    : '<p class="empty"><span class="ico">📋</span>Aún no hay pegas cargadas para hoy.</p>');
+  $('tPleg').hidden = !hechas.length; $('tPlegTxt').textContent = `✅ Reportadas (${hechas.length})`;
+  $('tPleg').classList.toggle('abierto', hechasAbiertas); $('pegasHechas').hidden = !hechasAbiertas || !hechas.length;
+  $('pegasHechas').innerHTML = hechas.map(itemPega).join('');
   document.documentElement.style.setProperty('--avance', (delGrupo.length ? Math.round(hq * 100 / delGrupo.length) : 0) + '%');
-  const pc = delGrupo.length ? Math.round(h * 100 / delGrupo.length) : 0;
-  $('avance').innerHTML = delGrupo.length ? `<span>Avance <b>${h} de ${delGrupo.length}</b></span><div class="barra${h === delGrupo.length ? ' listo' : ''}"><i style="width:${pc}%"></i></div><b>${pc}%</b>` : '';
+  const pc = delGrupo.length ? Math.round(hq * 100 / delGrupo.length) : 0;
+  $('avance').innerHTML = delGrupo.length ? `<div class="t">Avance del día <span>${hq} de ${delGrupo.length}</span></div><div class="br"><i style="width:${pc}%"></i></div>` : '';
+  pintarLidsT();
   pintarFlota();
   $('sub').textContent = plan.length ? `Plan ${fecha}${$('tLider').value ? ' · ' + $('tLider').value : ''} · ${h} de ${delGrupo.length} reportadas` : 'Sin plan cargado';
 }
+$('tPleg').onclick = () => { hechasAbiertas = !hechasAbiertas; pintarPegas(); };
+// líderes como historias: anillo verde = avance de cada uno
+function circulos(lista, actual, cuenta) {
+  const ini = l => l ? String(l).replace(/^l[ií]der\s+/i, '').trim().slice(0, 2).toUpperCase() : '👥';
+  return ['', ...lista].map(l => { const c = cuenta(l), nm = l ? String(l).replace(/^l[ií]der\s+/i, '').replace(/\.$/, '') : 'Todos';
+    return `<button class="lid1${normL(l) === normL(actual) ? ' on' : ''}" data-l="${esc(l)}" type="button"><span class="aro" style="--p:${c.t ? Math.round(c.h * 100 / c.t) : 0}%"><b>${esc(ini(l))}</b></span><span class="nm">${esc(nm)}</span><small>${c.txt}</small></button>`; }).join('');
+}
+function pintarLidsT() {
+  if (!lideres.length) { $('tLids').innerHTML = ''; return; }
+  $('tLids').innerHTML = circulos(lideres, $('tLider').value, l => { const g = plan.filter(p => !l || normL(p.l) === normL(l)), h = g.filter(hecha).length; return { h, t: g.length, txt: `${h}/${g.length}` }; });
+}
+$('tLids').addEventListener('click', e => { const b = e.target.closest('[data-l]'); if (!b) return; $('tLider').value = b.dataset.l; $('tLider').dispatchEvent(new Event('change')); });
 // Texto estándar de "Qué se hizo" según el tipo de componente
 function textoStd(c) {
   c = String(c || '').toLowerCase();
@@ -1075,8 +1175,44 @@ function resetForm() {
   $('foto').value = ''; $('fotoCam').value = ''; $('prev').style.display = 'none'; $('fotoOk').style.display = 'none';
   document.querySelectorAll('.eb').forEach(x => x.classList.remove('sel')); $('pulg').style.display = 'none'; pintarPulg(); pintarObs(); msg('');
 }
+// ---------- Borrador automático: si se cierra la app a mitad de un reporte, al volver sigue ahí ----------
+const BORR = 'rh_borr_';
+let tBorr = null;
+function guardarBorrador() {
+  clearTimeout(tBorr);
+  tBorr = setTimeout(() => {
+    if (!sel || repEdit) return;
+    const b = { foto, mini, est, obs: $('obs').value, pulg: $('pulg').value, desc: $('desc').value, autoDesc, rep: $('rep').value, rpc: $('rpc').value, rps: $('rps').value, t: Date.now(), fecha };
+    if (!b.foto && !b.est && !b.obs.trim() && !b.rps.trim() && !b.rep.trim()) return;
+    try { localStorage.setItem(BORR + sel, JSON.stringify(b)); }
+    catch (e) { try { b.foto = null; localStorage.setItem(BORR + sel, JSON.stringify(b)); } catch (x) {} }   // sin espacio: guarda sin la foto grande
+    limpiarBorradores();
+  }, 400);
+}
+function limpiarBorradores() {   // deja como máximo 5 y nada de otros días
+  try { const ks = Object.keys(localStorage).filter(k => k.indexOf(BORR) === 0).map(k => [k, JSON.parse(localStorage.getItem(k) || '{}')]);
+    ks.filter(([, b]) => b.fecha !== fecha).forEach(([k]) => localStorage.removeItem(k));
+    ks.filter(([, b]) => b.fecha === fecha).sort((a, b) => b[1].t - a[1].t).slice(5).forEach(([k]) => localStorage.removeItem(k)); } catch (e) {}
+}
+function borrarBorrador(k) { try { localStorage.removeItem(BORR + k); } catch (e) {} }
+function recuperarBorrador(k) {
+  let b = null; try { b = JSON.parse(localStorage.getItem(BORR + k) || 'null'); } catch (e) {}
+  if (!b || b.fecha !== fecha) return false;
+  foto = b.foto || null; mini = b.mini || null; est = b.est || null;
+  $('obs').value = b.obs || ''; $('pulg').value = b.pulg || ''; $('desc').value = b.desc || ''; autoDesc = b.autoDesc || '';
+  $('rep').value = b.rep || ''; $('rpc').value = b.rpc || ''; $('rps').value = b.rps || '';
+  if (foto || mini) { $('prev').src = foto || mini; $('prev').style.display = 'block'; $('fotoOk').style.display = foto ? 'block' : 'none'; }
+  document.querySelectorAll('.eb').forEach(x => x.classList.toggle('sel', x.dataset.v === est));
+  pintarPulg(); pintarObs();
+  toast(foto || !b.foto ? '📝 Recuperamos lo que tenías en esta pega' : '📝 Recuperamos el texto; vuelve a tomar la foto', 'ok');
+  return true;
+}
+['input', 'change'].forEach(ev => $('hRep').addEventListener(ev, guardarBorrador));
+$('tec').addEventListener('input', () => $('tec').classList.remove('err'));
+$('hRep').addEventListener('click', e => { if (e.target.closest('.eb, #pChips button')) guardarBorrador(); });
+
 function modoEdicion(on) { $('editAviso').style.display = on ? 'block' : 'none'; if (!on) repEdit = null; }
-$('pegas').addEventListener('click', async e => { const b = e.target.closest('.pega'); if (!b) return;
+$('v-terreno').addEventListener('click', async e => { const b = e.target.closest('.pega'); if (!b) return;
   const k = b.dataset.k, p = plan.find(x => x.k === k);
   const enCola = cola.some(r => KEY(r.n, r.t) === k);
   if (estados[k] && !enCola) {                       // ya enviada: se abre para corregir el texto
@@ -1095,7 +1231,8 @@ $('pegas').addEventListener('click', async e => { const b = e.target.closest('.p
   }
   if (repEdit) { modoEdicion(false); resetForm(); }
   if (enCola) toast('📦 Esta pega está guardada en el celular, se enviará al volver la señal');
-  if (sel !== k) { sel = k; autoDesc = ''; $('desc').value = ''; $('pulg').value = pulgTag[p.t] || ''; $('pulg').style.display = 'none'; pintarPulg(); }
+  if (sel !== k) { sel = k; resetForm(); autoDesc = ''; $('desc').value = ''; $('pulg').value = pulgTag[p.t] || ''; $('pulg').style.display = 'none'; pintarPulg();
+    if (!enCola && recuperarBorrador(k)) { pintarPegas(); abrirHoja('hRep'); return; } }
   pintarPegas(); autoTexto(); abrirHoja('hRep'); });
 async function guardarCorreccion() {
   const tec = $('tec').value.trim(), o = $('obs').value.trim();
@@ -1152,7 +1289,7 @@ function achicar(img, max, q) {
 $('foto').addEventListener('change', e => {
   const f = e.target.files[0]; if (!f) return;
   const img = new Image(), url = URL.createObjectURL(f);
-  img.onload = () => { foto = achicar(img, 1600, .8); mini = achicar(img, 360, .6); URL.revokeObjectURL(url); $('prev').src = foto; $('prev').style.display = 'block'; $('fotoOk').style.display = 'block'; };
+  img.onload = () => { foto = achicar(img, 1280, .75); mini = achicar(img, 360, .6); URL.revokeObjectURL(url); $('prev').src = foto; $('prev').style.display = 'block'; $('fotoOk').style.display = 'block'; guardarBorrador(); };
   img.onerror = () => msg('No se pudo leer la foto', 'err');
   img.src = url;
 });
@@ -1160,7 +1297,7 @@ $('foto').addEventListener('change', e => {
 $('guardar').onclick = async () => {
   if (repEdit) return guardarCorreccion();
   const o = $('obs').value.trim(), tec = $('tec').value.trim();
-  if (!tec) return msg('Escribe tu nombre', 'err');
+  if (!tec) { $('tec').classList.add('err'); $('tec').focus(); return msg('Escribe tu nombre para poder enviar', 'err'); }
   if (!sel) return msg('Elige la pega', 'err');
   if (!foto) return msg('Falta la foto', 'err');
   if (!est) return msg('Elige el estado', 'err');
@@ -1172,14 +1309,43 @@ $('guardar').onclick = async () => {
   if ($('pulg').value.trim()) { pulgTag[p.t] = $('pulg').value.trim(); try { localStorage.setItem('rh_pulg', JSON.stringify(pulgTag)); } catch (e) {} }
   const d = {uid:uid(), n:p.n, c:p.c, t:p.t, u:p.u, g:p.g, a:p.a, act:p.act, raw:p.raw, lider:p.l || '', fecha, foto, mini, estado:EST[est], obs:o,
     pulg:$('pulg').value.trim(), desc:$('desc').value.trim(), rp:$('rep').value.trim(), rpc:$('rpc').value.trim(), rps:$('rps').value.trim(), tec};
-  const limpiar = t => { msg(t, 'ok'); sel = null; est = null; foto = null; mini = null; ['obs','rep','rpc','rps','pulg','desc'].forEach(i => $(i).value = ''); autoDesc = ''; $('foto').value = ''; $('prev').style.display = 'none'; $('fotoOk').style.display = 'none'; document.querySelectorAll('.eb').forEach(x => x.classList.remove('sel')); $('guardar').disabled = false; $('pulg').style.display = 'none'; pintarPulg(); pintarObs(); };
-  const local = async () => { try { await encolar(d); estados[p.k] = estados[p.k] || d.estado; limpiar(`📦 Pega ${p.n} guardada en el celular. Se enviará sola cuando haya señal.`); toast(`📦 Pega ${p.n} guardada, se envía con señal`); refrescarCola(); pintarPegas(); listaArriba(p.k); } catch (e) { msg('Sin señal y no se pudo guardar en el celular. Intenta de nuevo.', 'err'); $('guardar').disabled = false; } };
-  $('guardar').disabled = true; pintarFlota();
-  if (!navigator.onLine || sinRed) return local();
-  msg('Enviando… (máx. 30 segundos)');
-  try { await call('saveReport', d); estados[p.k] = d.estado; limpiar(`✅ Pega ${p.n} enviada a la oficina`); toast(`✅ Pega ${p.n} enviada`, 'ok'); pintarPegas(); listaArriba(p.k); }
-  catch (e) { local(); }
+  $('guardar').disabled = true;
+  try { await encolar(d); }
+  catch (e) {                                       // sin almacenamiento en el celular: se envía directo como antes
+    msg('Enviando…');
+    try { await call('saveReport', d); } catch (x) { msg('No se pudo enviar ni guardar. Intenta de nuevo.', 'err'); $('guardar').disabled = false; return; }
+  }
+  borrarBorrador(p.k); clearTimeout(tBorr);
+  estados[p.k] = estados[p.k] || d.estado; recien = p.k; setTimeout(() => { recien = null; }, 2500);
+  resetForm(); sel = null; $('guardar').disabled = false; cerrarHoja('hRep');
+  await refrescarCola();
+  mostrarListo(p);
+  avisarSync(); vaciarCola();                       // sube por detrás, sin hacer esperar
+
 };
+
+// ---------- Pantalla de "enviada": grande, con vibración, sin saltar sola ----------
+let listoSig = null;
+function mostrarListo(p) {
+  const off = !navigator.onLine || sinRed;
+  const l = pegasVisibles().filter(x => !hecha(x));
+  listoSig = l.length ? l[0].k : null;
+  $('listo').classList.toggle('off', off);
+  $('lTit').textContent = off ? `Pega ${p.n} guardada` : `Pega ${p.n} enviada`;
+  $('lSub').textContent = off ? 'No hay señal. Quedó guardada en el celular y se envía sola cuando vuelva.' : 'Se está subiendo sola. Puedes seguir trabajando.';
+  $('lSig').style.display = listoSig ? 'block' : 'none';
+  $('lSig').textContent = listoSig ? `Siguiente: pega ${listoSig.split('|')[0]} →` : '';
+  $('lFin').style.display = listoSig ? 'none' : 'block';
+  $('listo').classList.add('on'); $('lSig').focus && setTimeout(() => (listoSig ? $('lSig') : $('lVolver')).focus(), 50);
+  try { navigator.vibrate && navigator.vibrate([40, 50, 40]); } catch (e) {}
+}
+function cerrarListo() { $('listo').classList.remove('on'); }
+$('lSig').onclick = () => { const k = listoSig; cerrarListo(); const b = k && document.querySelector(`.pega[data-k="${CSS.escape(k)}"]`); if (b) setTimeout(() => b.click(), 120); };
+$('lVolver').onclick = () => { cerrarListo(); pintarPegas(); window.scrollTo({ top: 0, behavior: 'smooth' }); };
+// pedirle al navegador que termine de subir aunque se cierre la app (Android/Chrome)
+function avisarSync() { try { if ('serviceWorker' in navigator && !EN_GOOGLE) navigator.serviceWorker.ready.then(r => r.sync && r.sync.register('rh-cola')).catch(() => {}); } catch (e) {} }
+try { navigator.serviceWorker && navigator.serviceWorker.addEventListener('message', e => { if (e.data && e.data.rh === 'cola') refrescarCola(); }); } catch (e) {}
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') { refrescarCola(); vaciarCola(); } });
 
 function listaArriba(k) {
   recien = k; setTimeout(() => { recien = null; }, 1500);
@@ -1217,11 +1383,25 @@ async function cargarOficina(f) {
   try { ofi = await call('getOficina', f || ''); pintarFechas(); pintarOficina(); }
   catch (e) { $('reps').innerHTML = `<p class="empty err">No se pudo cargar: ${esc(e.message)}. Revisa la señal y toca Actualizar.</p>`; }
 }
+const DSEM = ['Dom','Lun','Mar','Mié','Jue','Vie','Sáb'];
+function botonesFecha(lista, actual) {   // Hoy, Ayer, Lun… con su fecha debajo
+  const hoy = hoyTxt(), ayer = aTxt(new Date(Date.now() - 864e5));
+  return lista.map(f => { const m = /^(\d{2})-(\d{2})-(\d{4})$/.exec(f); const d = m ? new Date(+m[3], +m[2] - 1, +m[1]) : null;
+    const nom = f === hoy ? 'Hoy' : f === ayer ? 'Ayer' : d ? DSEM[d.getDay()] : f;
+    return `<button class="fe${f === actual ? ' on' : ''}" data-f="${esc(f)}" type="button">${nom}<small>${m ? m[1] + '-' + m[2] : ''}</small></button>`; }).join('');
+}
 function pintarFechas() {
   $('ofFecha').innerHTML = (ofi.fechas || []).map(x => `<option value="${esc(x)}"${x === ofi.fecha ? ' selected' : ''}>${esc(x)}${x === ofi.fechaPlan ? ' (plan actual)' : ''}</option>`).join('');
+  $('ofDias').innerHTML = botonesFecha(ofi.fechas || [], ofi.fecha);
   $('ofNota').style.display = ofi.fecha !== ofi.fechaPlan ? 'block' : 'none';
 }
 $('ofFecha').addEventListener('change', e => { $('reps').innerHTML = ESQ; cargarOficina(e.target.value); });
+$('ofDias').addEventListener('click', e => { const b = e.target.closest('[data-f]'); if (!b || b.classList.contains('on')) return;
+  document.querySelectorAll('#ofDias .fe').forEach(x => x.classList.toggle('on', x === b)); $('ofFecha').value = b.dataset.f; $('ofFecha').dispatchEvent(new Event('change')); });
+$('oLids').addEventListener('click', e => { const b = e.target.closest('[data-l]'); if (!b) return; $('fLider').value = b.dataset.l; pintarOficina(); });
+$('ofBus').addEventListener('input', () => pintarOficina());
+$('ofAct').addEventListener('click', e => { const b = e.target.closest('[data-q]'); if (!b) return; $(b.dataset.q).value = ''; pintarOficina(); });
+let guiasAbiertas = false;
 function formsLink(r) {
   if (!ofi || !ofi.forms) return '';
   const p = plan.find(x => x.k === KEY(r.n, r.t)) || {};
@@ -1239,22 +1419,30 @@ function pintarOficina() {
   const tecs = [...new Set(ofi.reps.map(r => r.tec).filter(Boolean))].sort();
   opciones('fTec', tecs, 'Todos');
   const PRIO = {'Fuera de servicio':0, 'Operativo con observación':1, 'No realizada':2, 'Quiebre de programa':3, 'Operativo':4};
-  const l = ofi.reps.filter(r => (filtro === 'todas' || (filtro === 'hecha' ? r.guia : !r.guia))
-      && (!fl0 || normL(r.lider) === normL(fl0)) && (!ft || r.tec === ft) && (!fe || r.e === fe))
+  const q = $('ofBus').value.trim().toLowerCase();
+  const l = ofi.reps.filter(r => (!fl0 || normL(r.lider) === normL(fl0)) && (!ft || r.tec === ft) && (!fe || r.e === fe)
+      && (!q || (r.n + ' ' + r.c + ' ' + r.t).toLowerCase().indexOf(q) >= 0))
     .sort((a, b) => ord === 'e' ? (PRIO[a.e] - PRIO[b.e] || a.n.localeCompare(b.n))
                   : ord === 'tec' ? (String(a.tec).localeCompare(String(b.tec)) || a.n.localeCompare(b.n))
                   : a.n.localeCompare(b.n));
-  const nf = [fl0, ft, fe].filter(Boolean).length;
-  $('ofRes').textContent = `${l.length} ${l.length === 1 ? 'reporte' : 'reportes'} · ${{e: 'problemas primero', n: 'por N°', tec: 'por técnico'}[ord]}${nf ? ` · ${nf} filtro${nf > 1 ? 's' : ''}` : ''}`;
-  $('ofFiltros').textContent = nf ? `⚙️ Filtros (${nf})` : '⚙️ Filtros';
+  const nf = [ft, fe].filter(Boolean).length;
+  $('ofRes').textContent = `${l.length} ${l.length === 1 ? 'reporte' : 'reportes'} · ${{e: 'problemas primero', n: 'por N°', tec: 'por técnico'}[ord]}`;
+  $('ofFiltros').innerHTML = nf ? `⚙️ Filtros <span class="nb">${nf}</span>` : '⚙️ Filtros';
+  $('ofAct').innerHTML = (fe ? `<button class="fact" data-q="fEst">${esc(fe)} ✕</button>` : '') + (ft ? `<button class="fact" data-q="fTec">👷 ${esc(ft)} ✕</button>` : '');
+  if (lideres.length) $('oLids').innerHTML = circulos(lideres, fl0, x => { const g = ofi.reps.filter(r => !x || normL(r.lider) === normL(x)), h = g.filter(r => r.guia).length; return { h, t: g.length, txt: `${h}/${g.length} guías` }; });
   $('kFs').textContent = ofi.reps.filter(r => r.e === 'Fuera de servicio').length;
   $('kOb').textContent = ofi.reps.filter(r => r.e === 'Operativo con observación').length;
   document.querySelectorAll('.kpi[data-k]').forEach(k => k.classList.toggle('on', k.dataset.k === fe));
-  $('reps').innerHTML = l.length ? '<div class="lista">' + l.map(r => { const c = COD(r.e); return `<button class="ritem" data-det="${esc(r.id)}">
+  const item = r => { const c = COD(r.e); return `<button class="ritem" data-det="${esc(r.id)}">
     ${r.mini ? `<img src="${r.mini}" alt="">` : '<span class="ph">📷</span>'}
-    <span class="tx"><b>${esc(r.n)} · ${esc(r.c)}</b><small>${r.tagOrig ? '⚠️ TAG cambiado · ' : ''}${esc(r.tec)}${r.lider ? ' · ' + esc(r.lider) : ''}${r.o ? ' · ' + esc(r.o) : ''}</small></span>
-    <span class="tag t-${c}">${esc(c === 'obs' ? 'Observación' : r.e)}</span>${r.guia ? '<span class="gok" title="Guía hecha">✓</span>' : ''}</button>`; }).join('') + '</div>'
-    : `<p class="vacio"><span class="ico">${filtro === 'pend' && !nf ? '🎉' : '🗂️'}</span>${filtro === 'hecha' ? 'Aún no hay guías marcadas como hechas.' : filtro === 'pend' && !nf ? 'No hay guías pendientes. ¡Todo al día!' : 'No hay reportes con ese filtro.'}</p>`;
+    <span class="tx"><b>${esc(r.n)} · ${esc(r.c)}</b><small>${r.tagOrig ? '⚠️ TAG cambiado · ' : ''}👷 ${esc(r.tec)}${r.lider ? ' · ' + esc(r.lider) : ''}${r.o ? ' · ' + esc(r.o) : ''}</small></span>
+    <span class="tag t-${c}">${esc(c === 'obs' ? 'Observación' : r.e)}</span>${r.guia ? '<span class="gok" title="Guía hecha">✓</span>' : ''}</button>`; };
+  const pend = l.filter(r => !r.guia), hech = l.filter(r => r.guia);
+  $('reps').innerHTML = `<div class="sec2">Guía pendiente (${pend.length})</div>`
+    + (pend.length ? '<div class="lista">' + pend.map(item).join('') + '</div>' : `<p class="vacio"><span class="ico">${nf || q ? '🗂️' : '🎉'}</span>${nf || q ? 'Nada pendiente con esos filtros.' : 'No hay guías pendientes. ¡Todo al día!'}</p>`)
+    + (hech.length ? `<button class="plegar${guiasAbiertas ? ' abierto' : ''}" id="ofPleg" type="button"><span>📄 Guía hecha (${hech.length})</span><i>⌄</i></button>`
+      + (guiasAbiertas ? '<div class="lista">' + hech.map(item).join('') + '</div>' : '') : '');
+  if ($('ofPleg')) $('ofPleg').onclick = () => { guiasAbiertas = !guiasAbiertas; pintarOficina(); };
   $('sFal2').textContent = anterior ? '' : `(${ofi.plan.filter(p => !por[KEY(p.n, p.t)]).length})`;
   const f = ofi.plan.filter(p => !por[KEY(p.n, p.t)] && (!fl0 || normL(p.l) === normL(fl0)));
   $('faltan').innerHTML = anterior ? '<p class="empty">Para días anteriores no se compara con el plan.</p>' : f.map(p => `<div class="falta"><span><b>${esc(p.n)}</b> ${esc(p.c)}</span><span class="tag t-no">Pendiente</span></div>`).join('') || '<p class="empty"><span class="ico">✅</span>Todas las pegas tienen reporte.</p>';
@@ -1292,7 +1480,7 @@ $('detBody').addEventListener('change', e => {
   if (e.target.id !== 'cfInput') return; const f = e.target.files[0]; if (!f) return;
   const r = ofi.reps.find(x => x.id === detId), img = new Image(), u = URL.createObjectURL(f);
   img.onload = async () => {
-    const fo = achicar(img, 1600, .8), mi = achicar(img, 360, .6); URL.revokeObjectURL(u);
+    const fo = achicar(img, 1280, .75), mi = achicar(img, 360, .6); URL.revokeObjectURL(u);
     toast('Subiendo foto nueva…');
     try { let q = ''; try { q = localStorage.getItem('rh_ofi') || ''; } catch (x) {}
       const res = await call('cambiarFoto', r.id, fo, mi, q); r.url = res.url; r.mini = mi; r.editado = 'recién · foto cambiada'; pintarOficina(); abrirDetalle(r.id); toast('✅ Foto cambiada', 'ok'); }
@@ -1471,16 +1659,16 @@ function pintarDocs(l0, sinRed) {
   const l = dLiderF && dSec === 'Diario' ? l0.filter(d => normL(d.lider) === normL(dLiderF)) : l0;
   docsL = l;
   if (!l.length) { $('docs').innerHTML = `<p class="vacio"><span class="ico">📂</span>${dLiderF && dSec === 'Diario' && l0.length ? 'No hay documentos de ' + esc(dLiderF) + '.' : sinRed ? 'Sin señal y este celular no tiene guardados documentos de ' + (dSec === 'Diario' ? 'ese día' : 'esta sección') + '.' : dSec === 'Diario' ? 'No hay documentos para ese día.' : 'Aún no hay documentos generales.'}<br>Súbelos con el botón rojo.</p>`; return; }
-  $('docs').innerHTML = (sinRed ? '<p class="hint" style="margin:0 0 8px">📴 Sin señal: mostrando lo guardado en el celular.</p>' : '') + l.map(d => {
+  const grupos = {}; l.forEach(d => (grupos[d.cat] = grupos[d.cat] || []).push(d));
+  $('docs').innerHTML = (sinRed ? '<p class="hint" style="margin:0 0 8px">📴 Sin señal: mostrando lo guardado en el celular.</p>' : '') + Object.keys(grupos).map(c => `<div class="sec2">${esc(c)} (${grupos[c].length})</div><div class="dgrid">` + grupos[c].map(d => {
     const n = (d.pags || []).length, mini = (d.minis || [])[0] || (d.pags || [])[0];
-    return `<div class="doc2" data-ver="${esc(d.id)}" data-i="0">
-      ${mini ? `<img class="pv" src="${esc(mini)}" alt="" loading="lazy">` : `<span class="pv">${d.url ? '📎' : '📝'}</span>`}
-      <div class="tx"><span class="cat ${CATC[d.cat] || ''}">${esc(d.cat)}</span><b>${esc(d.tit)}</b>
-        <small>${n ? n + (n > 1 ? ' hojas' : ' hoja') : d.url ? esc(d.nombre || 'archivo') : 'nota'} · ${esc(d.fecha)}${d.lider ? ' · ' + esc(d.lider) : d.por ? ' · ' + esc(d.por) : ''}</small>
-        ${d.nota ? `<small style="display:block;color:var(--ink);white-space:pre-line;margin-top:4px">${esc(d.nota)}</small>` : ''}</div></div>`; }).join('');
+    return `<button class="dcard" data-ver="${esc(d.id)}" data-i="0" type="button">
+      <span class="dmin ${CATC[d.cat] || ''}">${mini ? `<img src="${esc(mini)}" alt="" loading="lazy">` : `<span>${d.url ? '📎' : '📝'}</span>`}${n ? `<i>${n} ${n > 1 ? 'hojas' : 'hoja'}</i>` : ''}</span>
+      <span class="dtx"><b>${esc(d.tit)}</b><small>${d.lider ? '👤 ' + esc(d.lider) : d.por ? esc(d.por) : esc(d.fecha)}</small></span></button>`; }).join('') + '</div>').join('');
+  pintarLidF();
 }
 async function cargarDocs() {
-  $('dFechaCard').style.display = dSec === 'Diario' ? 'flex' : 'none';
+  $('dFechaCard').style.display = dSec === 'Diario' ? 'block' : 'none';
   $('contactos').style.display = dSec === 'Contactos' ? 'block' : 'none';
   $('docs').style.display = dSec === 'Contactos' ? 'none' : 'block';
   $('dNuevo').style.visibility = dSec === 'Contactos' ? 'hidden' : 'visible';
@@ -1498,18 +1686,20 @@ async function cargarDocs() {
 }
 $('dFechaSel').addEventListener('change', e => { $('dFecha').value = e.target.value; cargarDocs(); });
 let fechasDocs = [];
+$('dDias').addEventListener('click', e => { const b = e.target.closest('[data-f]'); if (!b || b.classList.contains('on')) return; $('dFecha').value = b.dataset.f; cargarDocs(); });
 function pintarFechasDocs() {
   const f = $('dFecha').value || hoyTxt(), set = {}; [hoyTxt(), f].concat(fechasDocs).forEach(x => set[x] = 1);
   const l = Object.keys(set).sort((a, b) => fechaNumC(b) - fechaNumC(a));
   $('dFechaSel').innerHTML = l.map(x => `<option value="${x}"${x === f ? ' selected' : ''}>${esc(fechaBonita(x))}</option>`).join('');
+  $('dDias').innerHTML = botonesFecha(l.slice(0, 14), f);
 }
 const fechaNumC = f => { const m = /^(\d{2})-(\d{2})-(\d{4})$/.exec(f || ''); return m ? +(m[3] + m[2] + m[1]) : 0; };
 function pintarLidF() {
   $('dLidF').style.display = lideres.length && dSec === 'Diario' ? 'flex' : 'none';   // Generales es para todos: sin líder
-  $('dLidF').innerHTML = ['', ...lideres].map(l => `<button class="chip${dLiderF === l ? ' on' : ''}" data-lf="${esc(l)}">${l ? esc(l) : 'Todos'}</button>`).join('');
+  $('dLidF').innerHTML = circulos(lideres, dLiderF, l => { const n = (docsTodos || []).filter(d => !l || normL(d.lider) === normL(l)).length; return { h: n ? 1 : 0, t: 1, txt: `${n} ${n === 1 ? 'doc' : 'docs'}` }; });
 }
 let dLiderF = '';
-$('dLidF').addEventListener('click', e => { const b = e.target.closest('[data-lf]'); if (!b) return; dLiderF = b.dataset.lf; pintarLidF(); pintarDocs(docsTodos, docsSinRed); });
+$('dLidF').addEventListener('click', e => { const b = e.target.closest('[data-l]'); if (!b) return; dLiderF = b.dataset.l; pintarLidF(); pintarDocs(docsTodos, docsSinRed); });
 try { const d0 = localStorage.getItem('rh_dsec'); if (['Diario','General','Contactos'].indexOf(d0) >= 0) { dSec = d0; document.querySelectorAll('.fb[data-d]').forEach(x => x.classList.toggle('on', x.dataset.d === dSec)); } } catch (e) {}
 document.querySelectorAll('.fb[data-d]').forEach(b => b.onclick = () => { dSec = b.dataset.d; try { localStorage.setItem('rh_dsec', dSec); } catch (e) {} document.querySelectorAll('.fb[data-d]').forEach(x => x.classList.toggle('on', x === b)); cargarDocs(); });
 
@@ -1521,19 +1711,30 @@ $('vBody').addEventListener('click', e => {
 });
 
 // visor de hojas dentro de la app
+let vDoc = null, vI = 0;
 function verDoc(id, i) {
   const d = docsL.find(x => x.id === id); if (!d) return;
-
-  d.pags = d.pags || [];
-  $('vTit').textContent = d.tit;
-  const ids = d.ids || d.pags.map(u => (String(u).match(/[?&]id=([^&]+)/) || [])[1]);
-  $('vBody').innerHTML = (d.nota ? `<p style="color:#fff;white-space:pre-line;max-width:900px;width:100%">${esc(d.nota)}</p>` : '')
-    + d.pags.map((u, k) => `<small>Hoja ${k + 1} de ${d.pags.length}</small><img src="${esc(u)}" alt="Hoja ${k + 1}">${ids[k] ? `<a class="dl" href="${FOTO_DL(ids[k])}" target="_blank" rel="noopener">⬇️ Descargar hoja ${k + 1}</a>` : ''}`).join('')
-    + (d.url ? `<a class="dl" href="${esc(d.url)}" target="_blank" rel="noopener">📎 Abrir ${esc(d.nombre || 'archivo')}</a>` : '')
-    + `<div style="display:flex;gap:8px;margin:10px 0 30px"><button class="mini" data-editar="${esc(d.id)}" style="background:#fff">✏️ Editar documento</button><button class="mini" data-borrar="${esc(d.id)}" style="background:transparent;color:#9aa3b8;border-color:#3a3e58">🗑️ Borrar</button></div>`;
-  $('visor').classList.add('on'); document.body.style.overflow = 'hidden';
-  const im = $('vBody').querySelectorAll('img')[i]; if (im) setTimeout(() => im.scrollIntoView({block: 'start'}), 50);
+  d.pags = d.pags || []; vDoc = d; vI = Math.min(i || 0, Math.max(0, d.pags.length - 1));
+  $('visor').classList.add('on'); document.body.style.overflow = 'hidden'; pintarVisor();
 }
+function pintarVisor() {
+  const d = vDoc, n = d.pags.length;
+  const ids = d.ids || d.pags.map(u => (String(u).match(/[?&]id=([^&]+)/) || [])[1]);
+  $('vTit').innerHTML = `${esc(d.tit)}<small style="display:block;color:#9aa3b8;font:500 12px Inter,sans-serif">${esc(d.cat)}${d.lider ? ' · ' + esc(d.lider) : ''}${n ? ` · hoja ${vI + 1} de ${n}` : ''}</small>`;
+  $('vBody').innerHTML = (n > 1 ? `<div class="vbar">${d.pags.map((_, k) => `<i${k <= vI ? ' class="on"' : ''}></i>`).join('')}</div>` : '')
+    + (d.nota ? `<p style="color:#fff;white-space:pre-line;max-width:900px;width:100%;margin:4px 0">${esc(d.nota)}</p>` : '')
+    + (n ? `<div class="vpag"><img src="${esc(d.pags[vI])}" alt="Hoja ${vI + 1}">${n > 1 ? '<span class="vz izq" data-vz="-1"></span><span class="vz der" data-vz="1"></span>' : ''}</div>` : '')
+    + `<div class="vacc">${n && ids[vI] ? `<a class="dl" href="${FOTO_DL(ids[vI])}" target="_blank" rel="noopener">⬇️ Descargar${n > 1 ? ' hoja ' + (vI + 1) : ''}</a>` : ''}
+      ${d.url ? `<a class="dl" href="${esc(d.url)}" target="_blank" rel="noopener">📎 Abrir ${esc(d.nombre || 'archivo')}</a>` : ''}
+      <button class="mini" data-editar="${esc(d.id)}" style="background:#fff">✏️ Editar</button><button class="mini" data-borrar="${esc(d.id)}" style="background:transparent;color:#9aa3b8;border-color:#3a3e58">🗑️ Borrar</button></div>`;
+}
+$('vBody').addEventListener('click', e => { const z = e.target.closest('[data-vz]'); if (!z || !vDoc) return; const n = vDoc.pags.length; vI = Math.max(0, Math.min(n - 1, vI + +z.dataset.vz)); pintarVisor(); });
+(() => { let x0 = null; $('vBody').addEventListener('touchstart', e => { x0 = e.touches[0].clientX; }, { passive: true });   // deslizar para pasar de hoja
+  $('vBody').addEventListener('touchend', e => { if (x0 === null || !vDoc) return; const dx = e.changedTouches[0].clientX - x0; x0 = null;
+    if (Math.abs(dx) > 50) { vI = Math.max(0, Math.min(vDoc.pags.length - 1, vI + (dx < 0 ? 1 : -1))); pintarVisor(); } }); })();
+document.addEventListener('keydown', e => { if (!$('visor').classList.contains('on') || !vDoc) return;
+  if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') { vI = Math.max(0, Math.min(vDoc.pags.length - 1, vI + (e.key === 'ArrowRight' ? 1 : -1))); pintarVisor(); }
+  if (e.key === 'Escape') $('vCerrar').click(); });
 $('vBody').addEventListener('click', e => { if (e.target.tagName === 'IMG') e.target.classList.toggle('zoom'); });
 $('vCerrar').onclick = () => { $('visor').classList.remove('on'); document.body.style.overflow = ''; };
 $('docs').addEventListener('click', e => { const v = e.target.closest('[data-ver]'); if (v) verDoc(v.dataset.ver, +v.dataset.i); });
@@ -1912,7 +2113,7 @@ document.addEventListener('pointerdown', e => { if (!armada && !saliendo && !e.t
 function alVolver() {
   armada = false;
   if (saliendo) return;
-  const abierta = document.querySelector('.modal.on, .visor.on');
+  const abierta = document.querySelector('.modal.on, .visor.on, .enviada.on');
   if (abierta && abierta.id !== 'mSalir') {          // 1) si hay una ventana abierta, solo la cierra
     abierta.classList.remove('on'); document.body.style.overflow = ''; return;
   }
@@ -1951,7 +2152,18 @@ function irVista(v) {
   pintarFlota();
   window.scrollTo(0, 0);
 }
-document.querySelectorAll('nav button').forEach(b => b.onclick = () => b.dataset.v === 'mas' ? abrirHoja('hMas') : irVista(b.dataset.v));
+document.querySelectorAll('nav button').forEach(b => b.onclick = () => {
+  if (b.dataset.v === 'mas') return abrirHoja('hMas');
+  if (b.dataset.v === vista) { window.scrollTo({ top: 0, behavior: 'smooth' }); return; }   // como en Instagram
+  irVista(b.dataset.v); });
+(() => {   // deslizar hacia abajo (arriba de todo) para actualizar
+  let y0 = null, d = 0; const r = $('ptr');
+  const abierta = () => document.querySelector('.sheet.on, .modal.on, .enviada.on, .ed.on');
+  window.addEventListener('touchstart', e => { y0 = (window.scrollY <= 0 && !abierta()) ? e.touches[0].clientY : null; d = 0; }, { passive: true });
+  window.addEventListener('touchmove', e => { if (y0 === null) return; d = Math.max(0, Math.min(80, (e.touches[0].clientY - y0) / 2)); r.style.transition = 'none'; r.style.height = d + 'px'; }, { passive: true });
+  window.addEventListener('touchend', () => { if (y0 === null) return; y0 = null; r.style.transition = '';
+    if (d > 50) { r.style.height = '42px'; $('recargar').click(); setTimeout(() => r.style.height = '0', 1400); } else r.style.height = '0'; d = 0; });
+})();
 document.querySelectorAll('[data-ir]').forEach(b => b.onclick = () => irVista(b.dataset.ir));
 document.querySelectorAll('[data-volver]').forEach(b => b.onclick = () => irVista(vistaMain));
 
@@ -2064,6 +2276,8 @@ $('iWord').onclick = () => hacerInforme('word');
 $('iExcel').onclick = () => hacerInforme('excel');
 
 // ---------- Link para jefatura ----------
+$('irEsc').href = EN_GOOGLE ? 'https://alexisjsom12-rgb.github.io/red-humeda/escaner.html' : 'escaner.html';
+if (EN_GOOGLE) $('irEsc').target = '_blank';
 function urlJefatura() { return EN_GOOGLE ? '' : new URL('jefatura.html', location.href.split('#')[0].split('?')[0]).href; }
 $('opJef').onclick = () => {
   const u = urlJefatura();

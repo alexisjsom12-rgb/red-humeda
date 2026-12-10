@@ -1,6 +1,6 @@
 // Service worker: guarda la app en el celular para que abra sin internet
-const VERSION = 'rh-5244d0b7';
-const APP = ['./', './index.html', './jefatura.html', './config.js', './manifest.webmanifest', './icon-192.png', './icon-512.png', './icon-maskable.png', './apple-touch-icon.png', './jszip.min.js', './plantillas/informe_observaciones.docx', './plantillas/entrega_turno.xlsx'];
+const VERSION = 'rh-d11ed607';
+const APP = ['./', './index.html', './jefatura.html', './config.js', './manifest.webmanifest', './icon-192.png', './icon-512.png', './icon-maskable.png', './apple-touch-icon.png', './jszip.min.js', './escaner.html', './plantillas/informe_observaciones.docx', './plantillas/entrega_turno.xlsx'];
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(VERSION).then(c => c.addAll(APP)).then(() => self.skipWaiting()));
 });
@@ -36,3 +36,22 @@ self.addEventListener('fetch', e => {
   }
   if (url.origin === location.origin) e.respondWith(redPrimero(req, req.mode === 'navigate' ? 3000 : 2500));
 });
+// Envío en segundo plano (Android/Chrome): termina de subir las pegas guardadas aunque la app esté cerrada
+self.window = self;
+try { importScripts('./config.js'); } catch (e) {}
+function abrirCola() { return new Promise((ok, mal) => { const r = indexedDB.open('rh_cola', 1);
+  r.onupgradeneeded = () => r.result.createObjectStore('pend', { keyPath: 'id', autoIncrement: true });
+  r.onsuccess = () => ok(r.result); r.onerror = () => mal(r.error); }); }
+function enCola(db, modo, fn) { return new Promise((ok, mal) => { const t = db.transaction('pend', modo), q = fn(t.objectStore('pend')); t.oncomplete = () => ok(q && q.result); t.onerror = () => mal(t.error); }); }
+async function subirCola() {
+  if (!self.RH_API) return;
+  const db = await abrirCola(), l = await enCola(db, 'readonly', s => s.getAll());
+  for (const it of l) {
+    const d = Object.assign({}, it); delete d.id;
+    const r = await fetch(self.RH_API, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ fn: 'saveReport', args: [d] }), redirect: 'follow' });
+    const j = await r.json(); if (!j.ok) throw new Error(j.error || 'error');
+    await enCola(db, 'readwrite', s => s.delete(it.id));   // el servidor no duplica si la app también lo mandó
+  }
+  const cs = await self.clients.matchAll(); cs.forEach(c => c.postMessage({ rh: 'cola' }));
+}
+self.addEventListener('sync', e => { if (e.tag === 'rh-cola') e.waitUntil(subirCola()); });
