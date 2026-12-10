@@ -1,0 +1,331 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#272a40">
+<title>Escanear guías · Red Húmeda</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--navy:#272a40;--red:#d0102b;--bg:#f2f3f6;--card:#fff;--ink:#1f2233;--mut:#6b7086;--line:#e1e3ea;--ok:#1d8a4e;--okb:#e2f3e9}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 Inter,system-ui,sans-serif}
+header{background:var(--navy);color:#fff;position:sticky;top:0;z-index:5;border-bottom:3px solid var(--red)}
+.hd{max-width:1000px;margin:0 auto;padding:12px 16px;display:flex;align-items:center;gap:12px}
+.logo{font:800 17px Montserrat,sans-serif}.logo b{color:var(--red)}
+.hd span{color:#c3c8d8;font-size:13px}
+main{max-width:1000px;margin:0 auto;padding:14px 14px 120px}
+h1{font:800 21px Montserrat,sans-serif;margin:4px 0 4px}
+.sub{color:var(--mut);margin:0 0 14px;font-size:14px}
+.tomar{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px}
+.tomar label{display:flex;flex-direction:column;align-items:center;gap:4px;background:var(--card);border:2px dashed #cfd3de;border-radius:16px;padding:16px 8px;cursor:pointer;font-weight:700;text-align:center}
+.tomar label.prin{background:var(--navy);border:0;color:#fff}
+.tomar label span{font-size:28px;line-height:1}.tomar small{font-weight:500;font-size:12px;opacity:.75}
+.tomar input{display:none}
+.barra{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:6px 0 12px}
+.barra b{font:700 15px Montserrat,sans-serif;margin-right:auto}
+.fil{display:flex;background:#e6e8ef;border-radius:12px;padding:3px}
+.fil button{border:0;background:none;border-radius:9px;padding:6px 10px;font:600 12.5px Inter,sans-serif;color:var(--mut);cursor:pointer}
+.fil button.on{background:#fff;color:var(--ink);box-shadow:0 1px 4px rgba(20,30,60,.12)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+@media(min-width:700px){.grid{grid-template-columns:repeat(auto-fill,minmax(190px,1fr))}}
+.g{background:var(--card);border-radius:14px;overflow:hidden;box-shadow:0 1px 6px rgba(20,30,60,.07);display:flex;flex-direction:column}
+.g .im{position:relative;background:#e9ebf1;aspect-ratio:3/4;display:flex;align-items:center;justify-content:center;cursor:pointer}
+.g .im img{max-width:100%;max-height:100%;display:block}
+.g .im i{position:absolute;left:6px;top:6px;font-style:normal;background:var(--navy);color:#fff;font:700 12px Montserrat,sans-serif;border-radius:8px;padding:2px 7px}
+.g .im em{position:absolute;right:6px;top:6px;font-style:normal;background:#fbf0d6;color:#8a5a00;font-size:11px;font-weight:700;border-radius:8px;padding:2px 7px}
+.g .pr{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:var(--mut);font-size:13px;font-weight:600}
+.g .ct{padding:8px;display:grid;gap:6px}
+.g input{width:100%;border:1.5px solid var(--line);border-radius:10px;padding:7px 9px;font:14px Inter,sans-serif;background:#f8f9fb}
+.acc{display:flex;gap:5px}
+.acc button{flex:1;border:0;background:#eef0f5;border-radius:9px;padding:7px 0;font-size:15px;cursor:pointer}
+.acc button.dl{background:var(--navy);color:#fff}
+.vacio{background:var(--card);border-radius:16px;padding:26px 16px;text-align:center;color:var(--mut)}
+.vacio b{display:block;color:var(--ink);font-size:16px;margin-bottom:4px}
+.pie{position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:1px solid var(--line);padding:10px 14px calc(10px + env(safe-area-inset-bottom));z-index:6;box-shadow:0 -4px 16px rgba(20,30,60,.08)}
+.pie .in{max-width:1000px;margin:0 auto;display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.btn{border:0;border-radius:14px;padding:13px 16px;font:700 14.5px Montserrat,sans-serif;background:var(--red);color:#fff;cursor:pointer}
+.btn.sec{background:#eef0f5;color:var(--ink)}
+.btn:disabled{opacity:.45}
+.lotes{display:flex;gap:6px;flex-wrap:wrap;width:100%}.lotes:empty{display:none}.msg:empty{display:none}
+@media(max-width:520px){.btn{padding:11px 13px;font-size:14px}.lotes button{font-size:12.5px;padding:7px 9px}}
+.lotes button{border:1.5px solid var(--line);background:#fff;border-radius:12px;padding:8px 10px;font:600 13px Inter,sans-serif;cursor:pointer}
+.msg{font-size:13px;font-weight:600;color:var(--ok);width:100%}
+.msg.err{color:var(--red)}
+/* editor de esquinas */
+.ed{position:fixed;inset:0;background:#0d0f1a;z-index:20;display:none;flex-direction:column;color:#fff}
+.ed.on{display:flex}
+.ed .top{display:flex;justify-content:space-between;align-items:center;padding:12px 14px}
+.ed .top b{font:700 15px Montserrat,sans-serif}
+.ed .zona{flex:1;position:relative;margin:0 10px;touch-action:none}
+.ed canvas{position:absolute;inset:0;width:100%;height:100%}
+.ed .pie2{display:flex;gap:8px;padding:12px 14px calc(14px + env(safe-area-inset-bottom))}
+.ed .pie2 .btn{flex:1}
+.ayuda{background:#fff;border-radius:14px;padding:12px 14px;margin-top:14px;font-size:13.5px;color:#3d4258}
+.ayuda b{color:var(--ink)}
+</style>
+</head>
+<body>
+<header><div class="hd"><div class="logo">SERC<b>O</b>ING</div><span>Escanear guías firmadas · prueba</span></div></header>
+<main>
+  <h1>📄 Escanear guías</h1>
+  <p class="sub">Saca una foto por guía. La app la recorta, la endereza y la deja lista como PDF. Funciona sin señal.</p>
+  <div class="tomar">
+    <label class="prin"><span>📷</span>Sacar foto<small>una guía a la vez</small><input type="file" id="cam" accept="image/*" capture="environment"></label>
+    <label><span>🖼️</span>Desde galería<small>puedes elegir varias</small><input type="file" id="gal" accept="image/*" multiple></label>
+  </div>
+  <div class="barra" id="barra" style="display:none"><b id="cuenta"></b>
+    <div class="fil" id="fil"><button data-f="orig">Original</button><button data-f="doc" class="on">Documento</button><button data-f="bn">B y N</button></div>
+  </div>
+  <div class="grid" id="grid"></div>
+  <div class="vacio" id="vacio"><b>Aún no hay guías</b>Toca "Sacar foto" y apunta a la guía completa, sobre una mesa o fondo más oscuro que la hoja.</div>
+  <div class="ayuda"><b>Consejos para que salga perfecta:</b> buena luz y sin sombra encima, la hoja completa dentro de la foto y sobre un fondo que contraste. Si el recorte no quedó bien, toca la guía y mueve las 4 esquinas.</div>
+</main>
+<div class="pie" id="pie" style="display:none"><div class="in">
+  <button class="btn" id="todas" style="flex:1">⬇️ Descargar todas</button>
+  <button class="btn sec" id="zip" title="Todas en un solo archivo .zip">🗜️ ZIP</button>
+  <button class="btn sec" id="borrar" title="Empezar de nuevo" aria-label="Empezar de nuevo">🗑️</button>
+  <div class="lotes" id="lotes"></div>
+  <div class="msg" id="msg"></div>
+</div></div>
+
+<div class="ed" id="ed">
+  <div class="top"><b>Ajusta las esquinas de la guía</b><button class="btn sec" id="edRot" style="padding:8px 12px">↻ Girar</button></div>
+  <div class="zona" id="zona"><canvas id="edC"></canvas></div>
+  <div class="pie2"><button class="btn sec" id="edCan">Cancelar</button><button class="btn" id="edOk">Listo</button></div>
+</div>
+
+<script>
+const $ = id => document.getElementById(id);
+const guias = [];           // { id, img (canvas fuente), q: [[x,y]x4], rot, out (canvas), jpg (dataURL), folio, auto }
+let filtro = 'doc', nId = 0;
+try { filtro = localStorage.getItem('rh_esc_f') || 'doc'; } catch (e) {}
+document.querySelectorAll('#fil button').forEach(b => b.classList.toggle('on', b.dataset.f === filtro));
+
+// ---------- cargar foto ----------
+function leer(file) {
+  return new Promise((ok, mal) => { const u = URL.createObjectURL(file), im = new Image();
+    im.onload = () => { const k = Math.min(1, 2400 / Math.max(im.naturalWidth, im.naturalHeight));
+      const c = document.createElement('canvas'); c.width = Math.round(im.naturalWidth * k); c.height = Math.round(im.naturalHeight * k);
+      c.getContext('2d').drawImage(im, 0, 0, c.width, c.height); URL.revokeObjectURL(u); ok(c); };
+    im.onerror = () => { URL.revokeObjectURL(u); mal(new Error('No se pudo leer la foto')); }; im.src = u; });
+}
+async function agregar(files) {
+  for (const f of files) {
+    const g = { id: ++nId, folio: '', rot: 0, cargando: true }; guias.push(g); pintar();
+    try { g.img = await leer(f); const d = detectar(g.img); g.q = d.q; g.auto = d.ok; await procesar(g); }
+    catch (e) { guias.splice(guias.indexOf(g), 1); msg(e.message, 1); }
+    g.cargando = false; pintar();
+  }
+}
+$('cam').onchange = e => { agregar([...e.target.files]); e.target.value = ''; };
+$('gal').onchange = e => { agregar([...e.target.files]); e.target.value = ''; };
+
+// ---------- detectar la hoja (más clara que el fondo) ----------
+function detectar(src) {
+  const W = 360, k = W / Math.max(src.width, src.height), w = Math.round(src.width * k), h = Math.round(src.height * k);
+  const c = document.createElement('canvas'); c.width = w; c.height = h; const x = c.getContext('2d'); x.drawImage(src, 0, 0, w, h);
+  const d = x.getImageData(0, 0, w, h).data, n = w * h, g = new Uint8Array(n), hist = new Array(256).fill(0);
+  for (let i = 0; i < n; i++) { const v = (d[i * 4] * 3 + d[i * 4 + 1] * 6 + d[i * 4 + 2]) / 10 | 0; g[i] = v; hist[v]++; }
+  // umbral de Otsu
+  let sum = 0; for (let i = 0; i < 256; i++) sum += i * hist[i];
+  let sB = 0, wB = 0, best = 0, th = 128;
+  for (let t = 0; t < 256; t++) { wB += hist[t]; if (!wB) continue; const wF = n - wB; if (!wF) break; sB += t * hist[t];
+    const mB = sB / wB, mF = (sum - sB) / wF, v = wB * wF * (mB - mF) * (mB - mF); if (v > best) { best = v; th = t; } }
+  // región clara más grande (la hoja)
+  const lab = new Int32Array(n), cola = new Int32Array(n); let mejor = -1, mejorN = 0, et = 0;
+  for (let s = 0; s < n; s++) {
+    if (lab[s] || g[s] <= th) continue; et++; let a = 0, b = 0; cola[b++] = s; lab[s] = et;
+    while (a < b) { const p = cola[a++], px = p % w, py = (p / w) | 0;
+      if (px > 0 && !lab[p - 1] && g[p - 1] > th) { lab[p - 1] = et; cola[b++] = p - 1; }
+      if (px < w - 1 && !lab[p + 1] && g[p + 1] > th) { lab[p + 1] = et; cola[b++] = p + 1; }
+      if (py > 0 && !lab[p - w] && g[p - w] > th) { lab[p - w] = et; cola[b++] = p - w; }
+      if (py < h - 1 && !lab[p + w] && g[p + w] > th) { lab[p + w] = et; cola[b++] = p + w; } }
+    if (b > mejorN) { mejorN = b; mejor = et; }
+  }
+  const def = { ok: false, q: [[.04, .04], [.96, .04], [.96, .96], [.04, .96]].map(([a, b]) => [a * src.width, b * src.height]) };
+  if (mejor < 0 || mejorN < n * .12 || mejorN > n * .97) return def;
+  // esquinas: extremos de x+y y x−y
+  let tl = [0, 0, 1e9], br = [0, 0, -1e9], tr = [0, 0, -1e9], bl = [0, 0, 1e9];
+  for (let p = 0; p < n; p++) { if (lab[p] !== mejor) continue; const px = p % w, py = (p / w) | 0, s1 = px + py, s2 = px - py;
+    if (s1 < tl[2]) tl = [px, py, s1]; if (s1 > br[2]) br = [px, py, s1]; if (s2 > tr[2]) tr = [px, py, s2]; if (s2 < bl[2]) bl = [px, py, s2]; }
+  let q = [tl, tr, br, bl].map(([a, b]) => [a / k, b / k]);
+  const cx = q.reduce((s, p) => s + p[0], 0) / 4, cy = q.reduce((s, p) => s + p[1], 0) / 4;
+  q = q.map(([a, b]) => [a + (cx - a) * .012, b + (cy - b) * .012]);   // un pelo hacia adentro: sin bordes del fondo
+  const area = Math.abs((q[0][0] * q[1][1] - q[1][0] * q[0][1]) + (q[1][0] * q[2][1] - q[2][0] * q[1][1]) + (q[2][0] * q[3][1] - q[3][0] * q[2][1]) + (q[3][0] * q[0][1] - q[0][0] * q[3][1])) / 2;
+  if (area < src.width * src.height * .12) return def;
+  return { ok: true, q };
+}
+
+// ---------- enderezar (perspectiva) ----------
+function homografia(de, a) {   // 4 puntos de -> a ; devuelve matriz 3x3
+  const A = [], B = [];
+  for (let i = 0; i < 4; i++) { const [x, y] = de[i], [u, v] = a[i];
+    A.push([x, y, 1, 0, 0, 0, -u * x, -u * y]); B.push(u); A.push([0, 0, 0, x, y, 1, -v * x, -v * y]); B.push(v); }
+  for (let i = 0; i < 8; i++) { let m = i; for (let r = i + 1; r < 8; r++) if (Math.abs(A[r][i]) > Math.abs(A[m][i])) m = r;
+    [A[i], A[m]] = [A[m], A[i]]; [B[i], B[m]] = [B[m], B[i]];
+    for (let r = 0; r < 8; r++) { if (r === i) continue; const f = A[r][i] / A[i][i]; for (let c = i; c < 8; c++) A[r][c] -= f * A[i][c]; B[r] -= f * B[i]; } }
+  const h = B.map((b, i) => b / A[i][i]); return [h[0], h[1], h[2], h[3], h[4], h[5], h[6], h[7], 1];
+}
+const dist = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]);
+function enderezar(src, q) {
+  let ow = Math.max(dist(q[0], q[1]), dist(q[3], q[2])), oh = Math.max(dist(q[0], q[3]), dist(q[1], q[2]));
+  const k = Math.min(1, 2000 / Math.max(ow, oh)); ow = Math.round(ow * k); oh = Math.round(oh * k);
+  const H = homografia([[0, 0], [ow, 0], [ow, oh], [0, oh]], q);
+  const sd = src.getContext('2d').getImageData(0, 0, src.width, src.height).data, sw = src.width, sh = src.height;
+  const out = document.createElement('canvas'); out.width = ow; out.height = oh; const ox = out.getContext('2d'), od = ox.createImageData(ow, oh), o = od.data;
+  for (let y = 0; y < oh; y++) for (let x = 0; x < ow; x++) {
+    const z = H[6] * x + H[7] * y + 1, sx = (H[0] * x + H[1] * y + H[2]) / z, sy = (H[3] * x + H[4] * y + H[5]) / z;
+    const x0 = sx | 0, y0 = sy | 0, i = (y * ow + x) * 4;
+    if (x0 < 0 || y0 < 0 || x0 >= sw - 1 || y0 >= sh - 1) { o[i] = o[i + 1] = o[i + 2] = 255; o[i + 3] = 255; continue; }
+    const fx = sx - x0, fy = sy - y0, p = (y0 * sw + x0) * 4, p2 = p + sw * 4;
+    for (let c = 0; c < 3; c++) o[i + c] = (sd[p + c] * (1 - fx) + sd[p + 4 + c] * fx) * (1 - fy) + (sd[p2 + c] * (1 - fx) + sd[p2 + 4 + c] * fx) * fy;
+    o[i + 3] = 255;
+  }
+  ox.putImageData(od, 0, 0); return out;
+}
+function girar(c, rot) {
+  if (!rot) return c; const o = document.createElement('canvas'), r = rot % 360;
+  o.width = r % 180 ? c.height : c.width; o.height = r % 180 ? c.width : c.height;
+  const x = o.getContext('2d'); x.translate(o.width / 2, o.height / 2); x.rotate(r * Math.PI / 180); x.drawImage(c, -c.width / 2, -c.height / 2); return o;
+}
+// ---------- arreglo suave (sin saturar) ----------
+function arreglar(c, f) {
+  if (f === 'orig') return c;
+  const w = c.width, h = c.height, x = c.getContext('2d'), im = x.getImageData(0, 0, w, h), d = im.data;
+  // fondo (luz) estimado con una versión chica y difuminada
+  const s = 24, bw = Math.max(1, Math.round(w / s)), bh = Math.max(1, Math.round(h / s));
+  const b = document.createElement('canvas'); b.width = bw; b.height = bh; const bx = b.getContext('2d');
+  bx.filter = 'blur(2px)'; bx.drawImage(c, 0, 0, bw, bh);
+  const big = document.createElement('canvas'); big.width = w; big.height = h; const gx = big.getContext('2d');
+  gx.imageSmoothingQuality = 'high'; gx.drawImage(b, 0, 0, w, h); const fd = gx.getImageData(0, 0, w, h).data;
+  for (let i = 0; i < d.length; i += 4) {
+    const fondo = Math.max(60, (fd[i] + fd[i + 1] + fd[i + 2]) / 3);
+    if (f === 'bn') {
+      let v = ((d[i] * 3 + d[i + 1] * 6 + d[i + 2]) / 10) / fondo * 255; v = v > 205 ? 255 : v < 90 ? v * .6 : (v - 90) / 115 * 255;
+      d[i] = d[i + 1] = d[i + 2] = Math.max(0, Math.min(255, v));
+    } else {
+      for (let k = 0; k < 3; k++) { let v = d[i + k] / fondo * 248; v = v > 236 ? 255 : v < 120 ? v * .88 : v; d[i + k] = Math.max(0, Math.min(255, v)); }
+    }
+  }
+  x.putImageData(im, 0, 0); return c;
+}
+async function procesar(g) {
+  await new Promise(r => setTimeout(r, 10));
+  const recto = girar(enderezar(g.img, g.q), g.rot);
+  g.out = arreglar(recto, filtro);
+  g.jpg = g.out.toDataURL('image/jpeg', .82);
+}
+
+// ---------- lista ----------
+function pintar() {
+  $('vacio').style.display = guias.length ? 'none' : 'block';
+  $('barra').style.display = $('pie').style.display = guias.length ? '' : 'none';
+  $('cuenta').textContent = guias.length + (guias.length === 1 ? ' guía' : ' guías');
+  $('grid').innerHTML = guias.map((g, i) => `<div class="g" data-id="${g.id}">
+    <div class="im" data-a="ajustar">${g.cargando ? '<span class="pr">⏳ Recortando…</span>' : `<img src="${g.jpg}" alt="Guía ${i + 1}">`}<i>${i + 1}</i>${!g.cargando && !g.auto ? '<em>Ajusta esquinas</em>' : ''}</div>
+    <div class="ct"><input placeholder="Folio (opcional)" inputmode="numeric" value="${g.folio}" data-a="folio">
+      <div class="acc"><button data-a="ajustar" title="Ajustar esquinas">✂️</button><button data-a="girar" title="Girar">↻</button><button data-a="quitar" title="Quitar">🗑️</button><button class="dl" data-a="bajar" title="Descargar PDF">⬇️</button></div></div></div>`).join('');
+  const n = guias.length; let h = '';
+  if (n > 10) for (let a = 0; a < n; a += 10) h += `<button data-l="${a}">⬇️ Grupo ${a / 10 + 1}: guías ${a + 1}–${Math.min(n, a + 10)}</button>`;
+  $('lotes').innerHTML = h;
+  $('todas').textContent = n > 10 ? `⬇️ Descargar todas (${n})` : `⬇️ Descargar ${n === 1 ? 'la guía' : 'las ' + n}`;
+}
+$('grid').addEventListener('click', async e => {
+  const b = e.target.closest('[data-a]'), card = e.target.closest('.g'); if (!b || !card) return;
+  const g = guias.find(x => x.id === +card.dataset.id); if (!g || g.cargando) return;
+  const a = b.dataset.a;
+  if (a === 'ajustar') abrirEditor(g);
+  if (a === 'girar') { g.rot = (g.rot + 90) % 360; g.cargando = true; pintar(); await procesar(g); g.cargando = false; pintar(); }
+  if (a === 'quitar') { guias.splice(guias.indexOf(g), 1); pintar(); }
+  if (a === 'bajar') bajar([g]);
+});
+$('grid').addEventListener('input', e => { if (e.target.dataset.a !== 'folio') return; const g = guias.find(x => x.id === +e.target.closest('.g').dataset.id); g.folio = e.target.value.trim(); });
+$('fil').onclick = async e => { const b = e.target.closest('button'); if (!b) return; filtro = b.dataset.f; try { localStorage.setItem('rh_esc_f', filtro); } catch (x) {}
+  document.querySelectorAll('#fil button').forEach(x => x.classList.toggle('on', x === b));
+  for (const g of guias) { g.cargando = true; } pintar(); for (const g of guias) { await procesar(g); g.cargando = false; pintar(); } };
+$('borrar').onclick = () => { if (guias.length && !confirm('¿Borrar todas las guías escaneadas?')) return; guias.length = 0; pintar(); msg(''); };
+
+// ---------- editor de esquinas ----------
+let edG = null, edQ = null, edRot = 0, arr = -1, esc = 1, offX = 0, offY = 0;
+function abrirEditor(g) { edG = g; edQ = g.q.map(p => p.slice()); edRot = g.rot; $('ed').classList.add('on'); setTimeout(dibEd, 30); }
+function dibEd() {
+  const c = $('edC'), z = $('zona'), r = z.getBoundingClientRect(), dpr = window.devicePixelRatio || 1;
+  c.width = r.width * dpr; c.height = r.height * dpr; const x = c.getContext('2d'); x.setTransform(dpr, 0, 0, dpr, 0, 0);
+  const im = edG.img; esc = Math.min(r.width / im.width, r.height / im.height); offX = (r.width - im.width * esc) / 2; offY = (r.height - im.height * esc) / 2;
+  x.clearRect(0, 0, r.width, r.height); x.drawImage(im, offX, offY, im.width * esc, im.height * esc);
+  const P = edQ.map(([a, b]) => [offX + a * esc, offY + b * esc]);
+  x.fillStyle = 'rgba(208,16,43,.12)'; x.strokeStyle = '#d0102b'; x.lineWidth = 2.5; x.beginPath(); P.forEach((p, i) => i ? x.lineTo(p[0], p[1]) : x.moveTo(p[0], p[1])); x.closePath(); x.fill(); x.stroke();
+  P.forEach(p => { x.beginPath(); x.arc(p[0], p[1], 15, 0, 7); x.fillStyle = 'rgba(255,255,255,.9)'; x.fill(); x.lineWidth = 3; x.stroke(); });
+}
+const punto = e => { const r = $('zona').getBoundingClientRect(); return [(e.clientX - r.left - offX) / esc, (e.clientY - r.top - offY) / esc]; };
+$('zona').addEventListener('pointerdown', e => { const p = punto(e); let m = 1e9; edQ.forEach((q, i) => { const d = dist(q, p) * esc; if (d < m) { m = d; arr = i; } }); if (m > 48) arr = -1; else $('zona').setPointerCapture(e.pointerId); });
+$('zona').addEventListener('pointermove', e => { if (arr < 0) return; const p = punto(e); edQ[arr] = [Math.max(0, Math.min(edG.img.width, p[0])), Math.max(0, Math.min(edG.img.height, p[1]))]; dibEd(); });
+$('zona').addEventListener('pointerup', () => arr = -1);
+$('edRot').onclick = () => { edRot = (edRot + 90) % 360; $('edRot').textContent = '↻ Girar' + (edRot ? ' (' + edRot + '°)' : ''); };
+$('edCan').onclick = () => $('ed').classList.remove('on');
+$('edOk').onclick = async () => { const g = edG; g.q = edQ; g.rot = edRot; g.auto = true; $('ed').classList.remove('on'); g.cargando = true; pintar(); await procesar(g); g.cargando = false; pintar(); };
+window.addEventListener('resize', () => { if ($('ed').classList.contains('on')) dibEd(); });
+
+// ---------- PDF (una guía por archivo, sin librerías) ----------
+function pdfDe(g) {
+  const b64 = g.jpg.split(',')[1], bin = atob(b64), jpg = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) jpg[i] = bin.charCodeAt(i);
+  const W = 595.28, Hh = W * g.out.height / g.out.width;   // ancho carta/A4, alto según la guía
+  const enc = new TextEncoder(), partes = [], off = []; let largo = 0;
+  const add = x => { const u = typeof x === 'string' ? enc.encode(x) : x; partes.push(u); largo += u.length; };
+  const obj = (n, s) => { off[n] = largo; add(`${n} 0 obj\n${s}\nendobj\n`); };
+  add('%PDF-1.4\n%\xE2\xE3\xCF\xD3\n');
+  obj(1, '<< /Type /Catalog /Pages 2 0 R >>');
+  obj(2, '<< /Type /Pages /Kids [3 0 R] /Count 1 >>');
+  obj(3, `<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${W.toFixed(2)} ${Hh.toFixed(2)}] /Resources << /XObject << /Im0 4 0 R >> >> /Contents 5 0 R >>`);
+  off[4] = largo; add(`4 0 obj\n<< /Type /XObject /Subtype /Image /Width ${g.out.width} /Height ${g.out.height} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${jpg.length} >>\nstream\n`); add(jpg); add('\nendstream\nendobj\n');
+  const cs = `q ${W.toFixed(2)} 0 0 ${Hh.toFixed(2)} 0 0 cm /Im0 Do Q`; obj(5, `<< /Length ${cs.length} >>\nstream\n${cs}\nendstream`);
+  const xref = largo; let t = 'xref\n0 6\n0000000000 65535 f \n'; for (let i = 1; i <= 5; i++) t += String(off[i]).padStart(10, '0') + ' 00000 n \n';
+  add(t + `trailer\n<< /Size 6 /Root 1 0 R >>\nstartxref\n${xref}\n%%EOF`);
+  return new Blob(partes, { type: 'application/pdf' });
+}
+const hoy = () => { const d = new Date(), z = n => String(n).padStart(2, '0'); return `${z(d.getDate())}-${z(d.getMonth() + 1)}-${d.getFullYear()}`; };
+function nombre(g) { const i = guias.indexOf(g) + 1; return (g.folio ? `Guía ${g.folio.replace(/[^\wáéíóúñÁÉÍÓÚÑ -]/g, '')}` : `Guía ${String(i).padStart(2, '0')} ${hoy()}`) + '.pdf'; }
+function archivos(lista) { const usados = {}; return lista.map(g => { let n = nombre(g); if (usados[n]) n = n.replace('.pdf', ` (${++usados[n]}).pdf`); else usados[n] = 1; return new File([pdfDe(g)], n, { type: 'application/pdf' }); }); }
+function bajarUno(f) { const u = URL.createObjectURL(f), a = document.createElement('a'); a.href = u; a.download = f.name; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(u); a.remove(); }, 4000); }
+const esIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+const esCel = esIOS || /Android/i.test(navigator.userAgent);
+async function bajar(lista) {
+  const fs = archivos(lista);
+  if (fs.length === 1 && !esIOS) { bajarUno(fs[0]); msg(`✅ ${fs[0].name} descargado`); return; }
+  // celular: compartir todos juntos (Guardar en Archivos / Drive / WhatsApp)
+  if (esCel && navigator.canShare && navigator.canShare({ files: fs })) {
+    try { await navigator.share({ files: fs, title: 'Guías escaneadas' }); msg(`✅ ${fs.length} ${fs.length === 1 ? 'PDF listo' : 'PDF listos'}`); return; }
+    catch (e) { if (e.name === 'AbortError') return; }
+  }
+  for (let i = 0; i < fs.length; i++) { bajarUno(fs[i]); await new Promise(r => setTimeout(r, 450)); }
+  msg(`✅ ${fs.length} ${fs.length === 1 ? 'PDF descargado' : 'PDF descargados'} (quedan en Descargas)`);
+}
+$('todas').onclick = () => { if (guias.some(g => g.cargando)) return msg('Espera que terminen de recortarse', 1); bajar(guias.slice(0, guias.length)); };
+$('lotes').onclick = e => { const b = e.target.closest('[data-l]'); if (!b) return; const a = +b.dataset.l; bajar(guias.slice(a, a + 10)); };
+
+// ---------- ZIP (todas juntas en un archivo) ----------
+const CRC = (() => { const t = new Uint32Array(256); for (let n = 0; n < 256; n++) { let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xEDB88320 ^ (c >>> 1) : c >>> 1; t[n] = c >>> 0; } return t; })();
+const crc32 = u => { let c = 0xFFFFFFFF; for (let i = 0; i < u.length; i++) c = CRC[(c ^ u[i]) & 255] ^ (c >>> 8); return (c ^ 0xFFFFFFFF) >>> 0; };
+async function zipDe(fs) {
+  const enc = new TextEncoder(), loc = [], cen = []; let off = 0;
+  const ah = new Date(), dt = ((ah.getHours() << 11) | (ah.getMinutes() << 5) | (ah.getSeconds() >> 1)), dd = (((ah.getFullYear() - 1980) << 9) | ((ah.getMonth() + 1) << 5) | ah.getDate());
+  for (const f of fs) {
+    const data = new Uint8Array(await f.arrayBuffer()), nm = enc.encode(f.name), c = crc32(data);
+    const h = new DataView(new ArrayBuffer(30)); h.setUint32(0, 0x04034b50, true); h.setUint16(4, 20, true); h.setUint16(6, 0x0800, true); h.setUint16(10, dt, true); h.setUint16(12, dd, true); h.setUint32(14, c, true); h.setUint32(18, data.length, true); h.setUint32(22, data.length, true); h.setUint16(26, nm.length, true);
+    loc.push(new Uint8Array(h.buffer), nm, data);
+    const z = new DataView(new ArrayBuffer(46)); z.setUint32(0, 0x02014b50, true); z.setUint16(4, 20, true); z.setUint16(6, 20, true); z.setUint16(8, 0x0800, true); z.setUint16(12, dt, true); z.setUint16(14, dd, true); z.setUint32(16, c, true); z.setUint32(20, data.length, true); z.setUint32(24, data.length, true); z.setUint16(28, nm.length, true); z.setUint32(42, off, true);
+    cen.push(new Uint8Array(z.buffer), nm); off += 30 + nm.length + data.length;
+  }
+  const tam = cen.reduce((s, u) => s + u.length, 0), e = new DataView(new ArrayBuffer(22));
+  e.setUint32(0, 0x06054b50, true); e.setUint16(8, fs.length, true); e.setUint16(10, fs.length, true); e.setUint32(12, tam, true); e.setUint32(16, off, true);
+  return new Blob([...loc, ...cen, new Uint8Array(e.buffer)], { type: 'application/zip' });
+}
+$('zip').onclick = async () => { if (guias.some(g => g.cargando)) return msg('Espera que terminen de recortarse', 1);
+  const z = await zipDe(archivos(guias)); bajarUno(new File([z], `Guías ${hoy()}.zip`, { type: 'application/zip' })); msg(`✅ ZIP con ${guias.length} PDF descargado`); };
+function msg(t, err) { $('msg').textContent = t; $('msg').className = 'msg' + (err ? ' err' : ''); }
+pintar();
+</script>
+</body>
+</html>
