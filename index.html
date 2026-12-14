@@ -474,7 +474,7 @@ a.op{text-decoration:none}
 <div class="pend" id="pend"></div>
 
 <section id="v-terreno" class="on">
-  <div class="pend" id="planViejo" style="display:none;"background:#fbf0d6;color:#8a5a00;border-color:#f1dca8"></div>
+  <div class="pend" id="planViejo" style="display:none;background:#fbf0d6;color:#8a5a00;border-color:#f1dca8"></div>
   <div class="fechas" id="tDias"></div>
   <div class="lids" id="tLids"></div><select id="tLider" aria-label="Líder" hidden></select>
   <div id="tHist" hidden></div>
@@ -1020,6 +1020,7 @@ const msg = (t, c) => { $('msg').textContent = t; $('msg').className = c || ''; 
 let docsL = [], pags = [];
 let repEdit = null, docEdit = null, docQuitar = [], dLider = '', conEdit = null;
 let lideres = [], dSec = 'Diario', recien = null, planGuardado = '', tFiltro = 'pend', vistaMain = 'terreno';
+let planTodo = [], estadosDia = {}, fechasPlan = [];   // el plan puede tener varios días (hoy, mañana…)
 let plan = [], fecha = '', estados = {}, ofi = null, sel = null, est = null, foto = null, mini = null, filtro = 'pend', vista = 'terreno';
 
 // ---------- Guardado local (sin señal) ----------
@@ -1049,7 +1050,7 @@ async function vaciarCola() {
   enviando = true;
   try {
     const l = await listar();
-    for (const it of l) { const d = Object.assign({}, it); delete d.id; await call('saveReport', d); await quitar(it.id); estados[KEY(it.n, it.t)] = d.estado;
+    for (const it of l) { const d = Object.assign({}, it); delete d.id; await call('saveReport', d); await quitar(it.id); (estadosDia[it.fecha || fecha] = estadosDia[it.fecha || fecha] || {})[KEY(it.n, it.t)] = d.estado;
       cola = cola.filter(x => x.id !== it.id); pintarCola(); pintarPegas(); }
     if (l.length > 1 || (l.length && !$('listo').classList.contains('on'))) toast(`✅ ${l.length === 1 ? 'Pega enviada a la oficina' : l.length + ' pegas enviadas a la oficina'}`, 'ok');
   } catch (e) {}
@@ -1069,9 +1070,9 @@ pintarYo();
 
 function chip(p) {
   const e = estados[p.k];
-  const enC = cola.some(r => KEY(r.n, r.t) === p.k);
+  const enC = cola.some(r => KEY(r.n, r.t) === p.k && (!r.fecha || r.fecha === fecha));
   if (e && !enC) { const c = COD(e); return `<span class="tag t-${c}">${CORTO[c]}</span>`; }
-  if (cola.some(r => KEY(r.n, r.t) === p.k)) return (!navigator.onLine || sinRed) ? '<span class="tag t-q">📦 En celular</span>' : '<span class="tag t-up">🕓 Subiendo</span>';
+  if (enC) return (!navigator.onLine || sinRed) ? '<span class="tag t-q">📦 En celular</span>' : '<span class="tag t-up">🕓 Subiendo</span>';
   return '<span class="tag t-no">Pendiente</span>';
 }
 function opciones(sel, lista, todos) {
@@ -1111,7 +1112,7 @@ function pintarLideres() {
 $('tLider').addEventListener('change', () => { try { localStorage.setItem('rh_lider', $('tLider').value); } catch (e) {} sel = null; pintarPegas(); });
 $('buscar').addEventListener('input', () => pintarPegas());
 $('ocultar').addEventListener('change', () => pintarPegas());
-const hecha = p => !!estados[p.k] || cola.some(r => KEY(r.n, r.t) === p.k);
+const hecha = p => !!estados[p.k] || cola.some(r => KEY(r.n, r.t) === p.k && (!r.fecha || r.fecha === fecha));
 function pegasVisibles() {   // del líder elegido y la búsqueda; pendientes y reportadas van en secciones distintas
   const l = $('tLider').value, q = $('buscar').value.trim().toLowerCase();
   return plan.filter(p => (!l || normL(p.l) === normL(l)) && (!q || (p.n + ' ' + p.c + ' ' + p.t).toLowerCase().indexOf(q) >= 0));
@@ -1134,20 +1135,26 @@ function pintarPegas() {
   $('avance').innerHTML = delGrupo.length ? `<div class="t">Avance del día <span>${hq} de ${delGrupo.length}</span></div><div class="br"><i style="width:${pc}%"></i></div>` : '';
   pintarLidsT();
   pintarFlota();
+  const fut = fechaNumC(fecha) > fechaNumC(hoyTxt());
   $('planViejo').style.display = (!plan.length || !fecha || fecha === hoyTxt()) ? 'none' : 'block';
-  $('planViejo').innerHTML = `⚠️ El plan cargado es del <b>${esc(fecha)}</b>, no de hoy (${hoyTxt()}). Los reportes quedan con fecha ${esc(fecha)}. Avisa a quien sube el plan.`;
+  $('planViejo').innerHTML = fut ? `📅 Estás viendo el plan del <b>${esc(fechaBonita(fecha))}</b>. Lo que reportes queda con esa fecha. Para volver a hoy, toca <b>Hoy</b> arriba.`
+    : `⚠️ Estás viendo el plan del <b>${esc(fecha)}</b>, no de hoy (${hoyTxt()}). Los reportes quedan con fecha ${esc(fecha)}.`;
   $('sub').textContent = plan.length ? `Plan ${fecha}${$('tLider').value ? ' · ' + $('tLider').value : ''} · ${h} de ${delGrupo.length} reportadas` : 'Sin plan cargado';
 }
 $('tPleg').onclick = () => { hechasAbiertas = !hechasAbiertas; pintarPegas(); };
 // ---------- Historial en Terreno: días anteriores por líder (solo ver) ----------
 let tDia = '', histT = null, tLidH = '';
-function diasTerreno() {   // el día del plan + los 13 días anteriores
-  const l = [fecha || hoyTxt()]; for (let i = 0; i < 14; i++) { const f = aTxt(new Date(Date.now() - i * 864e5)); if (l.indexOf(f) < 0) l.push(f); }
-  return l.sort((a, b) => fechaNumC(b) - fechaNumC(a)).slice(0, 14);
+function diasTerreno() {   // los días con plan (hoy, mañana…) + los días anteriores para ver el historial
+  const l = fechasPlan.slice(); if (!l.length) l.push(fecha || hoyTxt());
+  for (let i = 0; i < 14; i++) { const f = aTxt(new Date(Date.now() - i * 864e5)); if (l.indexOf(f) < 0) l.push(f); }
+  return l.sort((a, b) => fechaNumC(b) - fechaNumC(a)).slice(0, 16);
 }
 function pintarDiasT() { $('tDias').innerHTML = botonesFecha(diasTerreno(), tDia || fecha || hoyTxt()); }
 $('tDias').addEventListener('click', async e => { const b = e.target.closest('[data-f]'); if (!b) return;
-  const f = b.dataset.f; tDia = (f === fecha) ? '' : f; pintarDiasT(); await pintarHistT(); });
+  const f = b.dataset.f;
+  if (fechasPlan.indexOf(f) >= 0) { tDia = ''; if (f !== fecha) { ponerDia(f); sel = null; resetForm(); } }   // día con plan: se puede reportar
+  else tDia = (f === fecha) ? '' : f;                                                                    // día sin plan: solo ver lo reportado
+  pintarDiasT(); await pintarHistT(); });
 async function pintarHistT() {
   const enHist = !!tDia;
   $('tHoy').hidden = enHist; $('tHist').hidden = !enHist;
@@ -1428,9 +1435,9 @@ async function cargarOficina(f) {
 }
 const DSEM = ['Dom','Lun','Mar','Mié','Jue','Vie','Sáb'];
 function botonesFecha(lista, actual) {   // Hoy, Ayer, Lun… con su fecha debajo
-  const hoy = hoyTxt(), ayer = aTxt(new Date(Date.now() - 864e5));
+  const hoy = hoyTxt(), ayer = aTxt(new Date(Date.now() - 864e5)), man = aTxt(new Date(Date.now() + 864e5));
   return lista.map(f => { const m = /^(\d{2})-(\d{2})-(\d{4})$/.exec(f); const d = m ? new Date(+m[3], +m[2] - 1, +m[1]) : null;
-    const nom = f === hoy ? 'Hoy' : f === ayer ? 'Ayer' : d ? DSEM[d.getDay()] : f;
+    const nom = f === hoy ? 'Hoy' : f === ayer ? 'Ayer' : f === man ? 'Mañana' : d ? DSEM[d.getDay()] : f;
     return `<button class="fe${f === actual ? ' on' : ''}" data-f="${esc(f)}" type="button">${nom}<small>${m ? m[1] + '-' + m[2] : ''}</small></button>`; }).join('');
 }
 function pintarFechas() {
@@ -2025,11 +2032,19 @@ $('dFecha').value = hoyTxt();
 // ---------- Plan ----------
 // ---------- Plan cargado: corregir, quitar y repetidas ----------
 let pegaEdit = null;
+let planVista = [];
+window.fechaVista = () => fecha;
 function pintarPlan() {
+  const fp = ($('fechaPlan').value || '').trim();
+  const fDia = fechasPlan.indexOf(fp) >= 0 ? fp : window.fechaVista();
+  const plan = planVista = planTodo.filter(p => p.fecha === fDia).map(p => Object.assign(p, { k: KEY(p.n, p.t) }));
+  const fecha = fDia;
+  const dias = fechasPlan.map(f => `${esc(fechaBonita(f))}: ${planTodo.filter(p => p.fecha === f).length}`).join(' · ');
   const veces = {}; plan.forEach(p => veces[p.k] = (veces[p.k] || 0) + 1);
   const rep = plan.filter(p => veces[p.k] > 1).length, sinL = plan.filter(p => !p.l).length;
   const cuenta = lideres.map(x => `${esc(x)}: ${plan.filter(p => normL(p.l) === normL(x)).length}`).concat(sinL ? [`Sin líder: ${sinL}`] : []).join(' · ');
   $('planList').innerHTML = `<span class="lbl">Plan cargado ${esc(fecha)} · ${plan.length} pegas${rep ? ` · <span style="color:var(--fs)">${rep} repetidas</span>` : ''}</span>`
+    + (dias ? `<p class="hint" style="margin:0 0 4px">📅 Días cargados: ${dias}</p>` : '')
     + (cuenta ? `<p class="hint" style="margin:0 0 8px">${cuenta}</p>` : '')
     + (rep ? `<button class="btn" id="pRep" style="margin-bottom:8px">🧹 Quitar repetidas (deja cada pega una sola vez)</button>` : '')
     + `<p class="hint" style="margin:0 0 4px">Toca una pega para corregirla. «Quitar repetidas» solo ordena el plan: no borra reportes, fotos ni guías.</p>`
@@ -2048,7 +2063,7 @@ async function quitarRep() {
 }
 $('planList').addEventListener('click', e => {
   const r = e.target.closest('[data-pi]'); if (!r) return;
-  const p = plan[+r.dataset.pi]; pegaEdit = p;
+  const p = planVista[+r.dataset.pi]; pegaEdit = p;
   $('pgN').value = p.n; $('pgC').value = p.c; $('pgT').value = p.t; $('pgU').value = p.u || ''; $('pgMsg').textContent = '';
   $('pgL').innerHTML = ['', ...lideres].map(l => `<option value="${esc(l)}"${normL(p.l) === normL(l) ? ' selected' : ''}>${l ? esc(l) : 'Sin líder'}</option>`).join('');
   abrirHoja('hPega');
@@ -2058,11 +2073,11 @@ $('pgOk').onclick = async () => {
   const c = {n: $('pgN').value.trim(), c: $('pgC').value.trim(), t: $('pgT').value.trim(), u: $('pgU').value.trim(), l: $('pgL').value};
   if (!c.n || !c.t) { $('pgMsg').textContent = 'El N° y el TAG no pueden quedar vacíos'; return; }
   $('pgOk').disabled = true; $('pgMsg').textContent = 'Guardando…';
-  try { await call('editarPega', pin, {n: pegaEdit.n, t: pegaEdit.t, l: pegaEdit.l || ''}, c); cerrarHoja('hPega'); toast('✅ Pega corregida', 'ok'); await recargarPlan(); }
+  try { await call('editarPega', pin, {n: pegaEdit.n, t: pegaEdit.t, l: pegaEdit.l || '', f: pegaEdit.fecha || ''}, c); cerrarHoja('hPega'); toast('✅ Pega corregida', 'ok'); await recargarPlan(); }
   catch (x) { $('pgMsg').textContent = 'Error: ' + x.message; }
   $('pgOk').disabled = false;
 };
-$('fechaPlan').addEventListener('input', () => { $('fechaPlan').dataset.tocada = '1'; });
+$('fechaPlan').addEventListener('input', () => { $('fechaPlan').dataset.tocada = '1'; if (/^\d{2}-\d{2}-\d{4}$/.test($('fechaPlan').value.trim())) pintarPlan(); });
 (() => { const d = new Date(), z = n => String(n).padStart(2, '0'), hoy = `${z(d.getDate())}-${z(d.getMonth() + 1)}-${d.getFullYear()}`; $('fechaPlan').value = hoy; $('exDesde').value = hoy; $('exHasta').value = hoy; })();
 $('exportar').onclick = async () => {
   const de = $('exDesde').value.trim(), ha = $('exHasta').value.trim(), ok = /^\d{2}-\d{2}-\d{4}$/;
@@ -2094,7 +2109,7 @@ $('cargar').onclick = async () => {
   if (!/^\d{2}-\d{2}-\d{4}$/.test($('fechaPlan').value.trim())) return m('Fecha en formato dd-mm-aaaa.', 'err');
   $('cargar').disabled = true; m('Cargando…', '');
   const fp = $('fechaPlan').value.trim();
-  if (fp !== hoyTxt() && !confirm(`Ojo: la fecha del plan es ${fp} y hoy es ${hoyTxt()}.\n\n¿Seguro que quieres cargar las pegas con fecha ${fp}?`)) { $('fechaPlan').focus(); $('cargar').disabled = false; return m('Revisa la fecha del plan.', 'err'); }
+  if (fp !== hoyTxt() && !confirm(`Vas a cargar el plan del ${fp} (hoy es ${hoyTxt()}).\n\nLos otros días no se tocan: las pegas de hoy siguen igual.\n\n¿Seguir?`)) { $('fechaPlan').focus(); $('cargar').disabled = false; return m('Revisa la fecha del plan.', 'err'); }
   const subir = forzar => call('cargarPlan', $('pin').value.trim(), fp, filas, $('pLider').value, forzar);
   try {
     let r;
@@ -2112,19 +2127,32 @@ $('cargar').onclick = async () => {
 };
 
 // ---------- General ----------
+// guarda todos los días del plan y deja a la vista el día elegido (si sigue existiendo) o el de hoy
+function usarPlan(r) {
+  planTodo = (r.plan || []).map(p => Object.assign({}, p, { fecha: String(p.fecha || r.fecha || '').replace(/^'/, '') }));
+  fechasPlan = r.fechas && r.fechas.length ? r.fechas : [...new Set(planTodo.map(p => p.fecha))].sort((a, b) => fechaNumC(a) - fechaNumC(b));
+  lideres = r.lideres || [];
+  estadosDia = {}; (r.reps || []).forEach(x => { const f = x.f || r.fecha; (estadosDia[f] = estadosDia[f] || {})[KEY(x.n, x.t)] = x.e; });
+  let f0 = ''; try { f0 = sessionStorage.getItem('rh_dia') || ''; } catch (e) {}
+  ponerDia(fechasPlan.indexOf(f0) >= 0 ? f0 : (r.fecha || fechasPlan[0] || ''));
+}
+function ponerDia(f) {
+  fecha = f; try { sessionStorage.setItem('rh_dia', f); } catch (e) {}
+  plan = planTodo.filter(p => p.fecha === f); plan.forEach(p => p.k = KEY(p.n, p.t));
+  estados = estadosDia[f] = estadosDia[f] || {};
+}
 async function cargar() {
   try {
     const r = await call('getInit');
-    plan = r.plan; fecha = r.fecha; lideres = r.lideres || [];
-    if (r.pulgadas) { Object.assign(pulgTag, r.pulgadas); try { localStorage.setItem('rh_pulg', JSON.stringify(pulgTag)); } catch (e) {} } estados = {}; r.reps.forEach(x => estados[KEY(x.n, x.t)] = x.e);
+    usarPlan(r);
+    if (r.pulgadas) { Object.assign(pulgTag, r.pulgadas); try { localStorage.setItem('rh_pulg', JSON.stringify(pulgTag)); } catch (e) {} }
     planGuardado = '';
     try { r.guardado = new Date().toISOString(); localStorage.setItem('rh_plan', JSON.stringify(r)); } catch (e) {}
   } catch (e) {
     let c = null; try { c = JSON.parse(localStorage.getItem('rh_plan') || 'null'); } catch (x) {}
-    if (c) { plan = c.plan; fecha = c.fecha; lideres = c.lideres || []; estados = {}; c.reps.forEach(x => estados[KEY(x.n, x.t)] = x.e); planGuardado = c.guardado || ''; }
+    if (c) { usarPlan(c); planGuardado = c.guardado || ''; }
     else $('pegas').innerHTML = `<p class="empty err">No se pudo cargar el plan: ${esc(e.message)}</p>`;
   }
-  plan.forEach(p => p.k = KEY(p.n, p.t));
   pintarLideres(); pintarPegas(); pintarPlan(); pintarCola();
   if (vista === 'oficina') cargarOficina();
 }
