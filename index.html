@@ -474,7 +474,11 @@ a.op{text-decoration:none}
 <div class="pend" id="pend"></div>
 
 <section id="v-terreno" class="on">
+  <div class="pend" id="planViejo" style="display:none;"background:#fbf0d6;color:#8a5a00;border-color:#f1dca8"></div>
+  <div class="fechas" id="tDias"></div>
   <div class="lids" id="tLids"></div><select id="tLider" aria-label="Líder" hidden></select>
+  <div id="tHist" hidden></div>
+  <div id="tHoy">
   <div class="avc" id="avance"></div>
   <input type="text" id="buscar" class="buscar" placeholder="🔍 Buscar N° o componente">
   <input type="checkbox" id="ocultar" hidden>
@@ -482,6 +486,7 @@ a.op{text-decoration:none}
   <div class="lista pegas" id="pegas"><div class="esq"><i></i><i></i><i></i><i></i></div></div>
   <button class="plegar" id="tPleg" type="button"><span id="tPlegTxt">✅ Reportadas</span><i>⌄</i></button>
   <div class="lista pegas" id="pegasHechas" hidden></div>
+  </div>
 </section>
 
 <section id="v-oficina">
@@ -1129,9 +1134,43 @@ function pintarPegas() {
   $('avance').innerHTML = delGrupo.length ? `<div class="t">Avance del día <span>${hq} de ${delGrupo.length}</span></div><div class="br"><i style="width:${pc}%"></i></div>` : '';
   pintarLidsT();
   pintarFlota();
+  $('planViejo').style.display = (!plan.length || !fecha || fecha === hoyTxt()) ? 'none' : 'block';
+  $('planViejo').innerHTML = `⚠️ El plan cargado es del <b>${esc(fecha)}</b>, no de hoy (${hoyTxt()}). Los reportes quedan con fecha ${esc(fecha)}. Avisa a quien sube el plan.`;
   $('sub').textContent = plan.length ? `Plan ${fecha}${$('tLider').value ? ' · ' + $('tLider').value : ''} · ${h} de ${delGrupo.length} reportadas` : 'Sin plan cargado';
 }
 $('tPleg').onclick = () => { hechasAbiertas = !hechasAbiertas; pintarPegas(); };
+// ---------- Historial en Terreno: días anteriores por líder (solo ver) ----------
+let tDia = '', histT = null, tLidH = '';
+function diasTerreno() {   // el día del plan + los 13 días anteriores
+  const l = [fecha || hoyTxt()]; for (let i = 0; i < 14; i++) { const f = aTxt(new Date(Date.now() - i * 864e5)); if (l.indexOf(f) < 0) l.push(f); }
+  return l.sort((a, b) => fechaNumC(b) - fechaNumC(a)).slice(0, 14);
+}
+function pintarDiasT() { $('tDias').innerHTML = botonesFecha(diasTerreno(), tDia || fecha || hoyTxt()); }
+$('tDias').addEventListener('click', async e => { const b = e.target.closest('[data-f]'); if (!b) return;
+  const f = b.dataset.f; tDia = (f === fecha) ? '' : f; pintarDiasT(); await pintarHistT(); });
+async function pintarHistT() {
+  const enHist = !!tDia;
+  $('tHoy').hidden = enHist; $('tHist').hidden = !enHist;
+  if (!enHist) { histT = null; pintarPegas(); return; }
+  if (!histT || histT.fecha !== tDia) {
+    $('tHist').innerHTML = ESQ; $('tLids').innerHTML = '';
+    try { histT = await call('getOficina', tDia); } catch (e) { $('tHist').innerHTML = `<p class="empty err">📴 No se pudo cargar el ${esc(tDia)}. Para ver días anteriores necesitas señal.</p>`; return; }
+    if (tDia !== histT.fecha) return;
+  }
+  const reps = histT.reps || [], deL = r => !tLidH || normL(r.lider) === normL(tLidH);
+  $('tLids').innerHTML = lideres.length ? circulos(lideres, tLidH, x => { const n = reps.filter(r => !x || normL(r.lider) === normL(x)).length; return { h: n ? 1 : 0, t: 1, txt: `${n} ${n === 1 ? 'pega' : 'pegas'}` }; }) : '';
+  const l = reps.filter(deL).sort((a, b) => String(a.n).localeCompare(String(b.n), 'es', { numeric: true }));
+  const cuenta = c => l.filter(r => COD(r.e) === c).length;
+  $('tHist').innerHTML = `<div class="avc"><div class="t">${esc(fechaBonita(tDia))}${tLidH ? ' · ' + esc(tLidH) : ''} <span>${l.length} ${l.length === 1 ? 'pega reportada' : 'pegas reportadas'}</span></div>
+      <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px"><span class="tag t-fs">${cuenta('fs')} FS</span><span class="tag t-obs">${cuenta('obs')} Obs</span><span class="tag t-ok">${cuenta('ok')} OK</span>${cuenta('nr') + cuenta('qp') ? `<span class="tag t-nr">${cuenta('nr') + cuenta('qp')} NR/QP</span>` : ''}</div></div>`
+    + (l.length ? '<div class="lista">' + l.map(r => { const c = COD(r.e); return `<button class="ritem" data-det="${esc(r.id)}">
+        ${r.mini ? `<img src="${r.mini}" alt="">` : '<span class="ph">📷</span>'}
+        <span class="tx"><b>${esc(r.n)} · ${esc(r.c)}</b><small>👷 ${esc(r.tec)}${r.lider ? ' · ' + esc(r.lider) : ''}${r.o ? ' · ' + esc(r.o) : ''}</small></span>
+        <span class="tag t-${c}">${esc(CORTO[c] || r.e)}</span>${r.guia ? '<span class="gok" title="Guía hecha">✓</span>' : ''}</button>`; }).join('') + '</div>'
+      : `<p class="empty"><span class="ico">🗓️</span>No hay pegas reportadas ${tLidH ? 'de ' + esc(tLidH) + ' ' : ''}ese día.</p>`)
+    + '<p class="hint" style="text-align:center;margin:10px 0">Toca una pega para ver su foto y detalle. Para volver al plan, toca el primer día.</p>';
+}
+$('tHist').addEventListener('click', e => { const d = e.target.closest('[data-det]'); if (d) abrirDetalle(d.dataset.det); });
 // líderes como historias: anillo verde = avance de cada uno
 function circulos(lista, actual, cuenta) {
   const ini = l => l ? String(l).replace(/^l[ií]der\s+/i, '').trim().slice(0, 2).toUpperCase() : '👥';
@@ -1139,10 +1178,14 @@ function circulos(lista, actual, cuenta) {
     return `<button class="lid1${normL(l) === normL(actual) ? ' on' : ''}" data-l="${esc(l)}" type="button"><span class="aro" style="--p:${c.t ? Math.round(c.h * 100 / c.t) : 0}%"><b>${esc(ini(l))}</b></span><span class="nm">${esc(nm)}</span><small>${c.txt}</small></button>`; }).join('');
 }
 function pintarLidsT() {
+  pintarDiasT();
+  if (tDia) return;
   if (!lideres.length) { $('tLids').innerHTML = ''; return; }
   $('tLids').innerHTML = circulos(lideres, $('tLider').value, l => { const g = plan.filter(p => !l || normL(p.l) === normL(l)), h = g.filter(hecha).length; return { h, t: g.length, txt: `${h}/${g.length}` }; });
 }
-$('tLids').addEventListener('click', e => { const b = e.target.closest('[data-l]'); if (!b) return; $('tLider').value = b.dataset.l; $('tLider').dispatchEvent(new Event('change')); });
+$('tLids').addEventListener('click', e => { const b = e.target.closest('[data-l]'); if (!b) return;
+  if (tDia) { tLidH = b.dataset.l; pintarHistT(); return; }
+  $('tLider').value = b.dataset.l; $('tLider').dispatchEvent(new Event('change')); });
 // Texto estándar de "Qué se hizo" según el tipo de componente
 function textoStd(c) {
   c = String(c || '').toLowerCase();
@@ -1453,7 +1496,7 @@ const FOTO_G = id => 'https://drive.google.com/thumbnail?id=' + id + '&sz=w1600'
 const FOTO_DL = id => 'https://drive.google.com/uc?export=download&id=' + id;
 let detId = null;
 function abrirDetalle(id) {
-  const r = ofi.reps.find(x => x.id === id); if (!r) return; detId = id;
+  const r = ((ofi && ofi.reps) || []).find(x => x.id === id) || (histT && (histT.reps || []).find(x => x.id === id)); if (!r) return; detId = id;
   const c = COD(r.e), fl = formsLink(r), fid = ID_FOTO(r.url);
   $('detBody').innerHTML = `<div class="det">
     <div class="shead"><span class="n">${esc(r.n)}</span><div><b>${esc(r.c)}</b><small>${esc(r.t)}${r.u ? ' · ' + esc(r.u) : ''}</small></div><button class="x" data-cerrar aria-label="Cerrar">✕</button></div>
@@ -2019,6 +2062,7 @@ $('pgOk').onclick = async () => {
   catch (x) { $('pgMsg').textContent = 'Error: ' + x.message; }
   $('pgOk').disabled = false;
 };
+$('fechaPlan').addEventListener('input', () => { $('fechaPlan').dataset.tocada = '1'; });
 (() => { const d = new Date(), z = n => String(n).padStart(2, '0'), hoy = `${z(d.getDate())}-${z(d.getMonth() + 1)}-${d.getFullYear()}`; $('fechaPlan').value = hoy; $('exDesde').value = hoy; $('exHasta').value = hoy; })();
 $('exportar').onclick = async () => {
   const de = $('exDesde').value.trim(), ha = $('exHasta').value.trim(), ok = /^\d{2}-\d{2}-\d{4}$/;
@@ -2049,7 +2093,20 @@ $('cargar').onclick = async () => {
   if (!filas.length) return m('Pega al menos una fila.', 'err');
   if (!/^\d{2}-\d{2}-\d{4}$/.test($('fechaPlan').value.trim())) return m('Fecha en formato dd-mm-aaaa.', 'err');
   $('cargar').disabled = true; m('Cargando…', '');
-  try { const r = await call('cargarPlan', $('pin').value.trim(), $('fechaPlan').value.trim(), filas, $('pLider').value); m(`✅ ${r.n} pegas cargadas${$('pLider').value ? ' para ' + $('pLider').value : ''} · plan del día: ${r.total} pegas`, 'ok'); $('planTxt').value = ''; await cargar(); }
+  const fp = $('fechaPlan').value.trim();
+  if (fp !== hoyTxt() && !confirm(`Ojo: la fecha del plan es ${fp} y hoy es ${hoyTxt()}.\n\n¿Seguro que quieres cargar las pegas con fecha ${fp}?`)) { $('fechaPlan').focus(); $('cargar').disabled = false; return m('Revisa la fecha del plan.', 'err'); }
+  const subir = forzar => call('cargarPlan', $('pin').value.trim(), fp, filas, $('pLider').value, forzar);
+  try {
+    let r;
+    try { r = await subir(false); }
+    catch (e) {
+      const p = String(e.message).split('|');
+      if (p[0] !== 'OTRA_FECHA') throw e;
+      if (!confirm(`⚠️ El plan cargado ahora es del ${p[1]} y tiene pegas de: ${p[2]}.\n\nSi cargas las de ${$('pLider').value} con fecha ${fp}, las de esos líderes se BORRAN del plan.\n\n¿Seguro?`)) { $('cargar').disabled = false; return m('No se cargó nada. Revisa la fecha del plan.', 'err'); }
+      r = await subir(true);
+    }
+    m(`✅ ${r.n} pegas cargadas${$('pLider').value ? ' para ' + $('pLider').value : ''} · plan del día: ${r.total} pegas`, 'ok'); $('planTxt').value = ''; await cargar();
+  }
   catch (e) { m('Error: ' + e.message, 'err'); }
   $('cargar').disabled = false;
 };
@@ -2147,7 +2204,7 @@ function irVista(v) {
   if (v === 'oficina') cargarOficina();
   if (v === 'docs') cargarDocs();
   if (v === 'hist') { buscarHist(); cargarHistorial(); }
-  if (v === 'plan') pintarPlan();
+  if (v === 'plan') { if (!$('fechaPlan').dataset.tocada) $('fechaPlan').value = hoyTxt(); pintarPlan(); }
   if (v === 'inf') prepInforme();
   pintarFlota();
   window.scrollTo(0, 0);
