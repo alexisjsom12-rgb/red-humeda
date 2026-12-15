@@ -658,7 +658,7 @@ a.op{text-decoration:none}
   <div id="aDias" style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px"></div>
   <span class="lbl">Cómo están asignadas ese día</span>
   <div id="aQuien" style="margin-bottom:12px"></div>
-  <span class="lbl">2. Asigna: desde la pega … hasta la pega … → líder</span>
+  <span class="lbl">2. Asigna las pegas SIN LÍDER: desde … hasta … → líder</span><p class="hint" style="margin:0 0 6px">Solo cambia las que están sin líder. Las que ya son de un líder no se tocan, aunque tengan el mismo N°.</p>
   <div id="aRows"></div>
   <button class="btn sec" id="aMas" type="button" style="margin:4px 0 8px">＋ Otro tramo</button>
   <p class="hint" id="aRes" style="margin:0 0 10px"></p>
@@ -2086,14 +2086,15 @@ function diasAsignar() {   // días del plan + últimos 10 días (tienen reporte
 }
 function pegasDia(f) {   // pegas de ese día: las del plan + las reportadas (sin repetir N°), con su líder
   const m = {};
-  (asgReps[f] || []).forEach(r => { const n = numP(r.n); if (n) m[n] = { n, l: r.l || '' }; });
-  planTodo.filter(p => p.fecha === f).forEach(p => { const n = numP(p.n); if (n && (!m[n] || (!m[n].l && p.l))) m[n] = { n, l: p.l || '' }; });
+  const k = (n, t, l) => n + '|' + String(t || '').trim().toUpperCase() + '|' + normL(l);
+  (asgReps[f] || []).forEach(r => { const n = numP(r.n); if (n) m[k(n, r.t, r.l)] = { n, l: r.l || '' }; });
+  planTodo.filter(p => p.fecha === f).forEach(p => { const n = numP(p.n); if (n && !m[k(n, p.t, p.l)]) m[k(n, p.t, p.l)] = { n, l: p.l || '' }; });
   return Object.values(m);
 }
 async function cargarRepsDia(f) {
   if (asgReps[f]) return;
   $('aQuien').innerHTML = '<p class="hint">Cargando pegas de ese día…</p>';
-  try { const r = await call('getHistorial', f, f, [], {}); asgReps[f] = (r.filas || []).map(x => ({ n: x.n, l: x.l })); }
+  try { const r = await call('getHistorial', f, f, [], {}); asgReps[f] = (r.filas || []).map(x => ({ n: x.n, t: x.t, l: x.l })); }
   catch (e) { asgReps[f] = null; $('aQuien').innerHTML = '<p class="err">No se pudieron cargar los reportes de ese día. Revisa la señal y vuelve a elegirlo.</p>'; return; }
 }
 async function abrirAsignar(f) {
@@ -2124,9 +2125,9 @@ function pintarAsignar() {
   resumenAsignar();
 }
 function resumenAsignar() {
-  const nums = pegasDia(asgDia).map(p => p.n);
+  const nums = pegasDia(asgDia).filter(p => !p.l).map(p => p.n);   // solo las sin líder
   const cuenta = asgT.map(t => nums.filter(n => n >= t[0] && n <= t[1]).length);
-  $('aRes').innerHTML = asgT.map((t, i) => `${esc(t[2] || '¿líder?')}: ${z3(t[0])} a ${z3(t[1])} → <b>${cuenta[i]} pegas</b>`).join('<br>');
+  $('aRes').innerHTML = asgT.map((t, i) => `${esc(t[2] || '¿líder?')}: ${z3(t[0])} a ${z3(t[1])} → <b>${cuenta[i]} pegas sin líder</b>`).join('<br>');
   return cuenta;
 }
 $('aDias').onclick = async e => { const d = e.target.closest('[data-dia]'); if (!d) return; asgDia = d.dataset.dia; asgT = []; pintarAsignar(); await cargarRepsDia(asgDia); asgT = []; pintarAsignar(); };
@@ -2138,13 +2139,13 @@ $('aOk').onclick = async () => {
   if (asgT.some(t => !t[2])) return alertar('Elige el líder de cada tramo.');
   if (asgT.some(t => !t[0] || !t[1] || t[0] > t[1])) return alertar('Revisa los números: "desde" tiene que ser menor o igual a "hasta".');
   const cuenta = resumenAsignar();
-  if (!cuenta.some(Boolean)) return alertar('Ningún N° de esos tramos está en el plan de ese día.');
+  if (!cuenta.some(Boolean)) return alertar('En esos tramos no hay pegas sin líder ese día.');
   const pin = $('aPin').value.trim(); if (!pin) { alertar('Escribe el PIN.'); $('aPin').focus(); return; }
-  const txt = asgT.map((t, i) => `• ${t[2]}: pegas ${z3(t[0])} a ${z3(t[1])} (${cuenta[i]})`).join('\n');
-  if (!confirm(`${fechaBonita(asgDia)}:\n\n${txt}\n\nNo se borra nada. ¿Asignar?`)) return;
+  const txt = asgT.map((t, i) => `• ${t[2]}: pegas sin líder ${z3(t[0])} a ${z3(t[1])} (${cuenta[i]})`).join('\n');
+  if (!confirm(`${fechaBonita(asgDia)}:\n\n${txt}\n\nLas de otros líderes no se tocan. No se borra nada. ¿Asignar?`)) return;
   $('aOk').disabled = true; $('aOk').textContent = 'Asignando…';
   try {
-    const r = await call('asignarTramos', pin, asgDia, asgT.map(t => [t[0], t[1], t[2]]));
+    const r = await call('asignarTramos', pin, asgDia, asgT.map(t => [t[0], t[1], t[2]]), true);
     $('pin').value = pin;
     toast(`✅ Listo: ${r.plan} pegas${r.reportes ? ` y ${r.reportes} reportes` : ''} cambiadas`, 'ok');
     try { await cargar(); } catch (e) {}
