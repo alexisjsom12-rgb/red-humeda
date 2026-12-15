@@ -992,7 +992,7 @@ const COD = t => Object.keys(EST).find(k => EST[k] === t) || 'ok';
 const CORTO = {ok:'OK', obs:'Obs', fs:'FS', nr:'NR', qp:'QP'};
 const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 // Tiempo máximo de espera por acción (ms). Si no hay respuesta, se trata como "sin señal".
-const ESPERA = {getInit:12000, getOficina:15000, saveReport:30000, marcarGuia:12000, editarReporte:15000, cargarPlan:30000, exportarExcel:90000, getDocs:15000, getReporte:15000, cambiarFoto:60000, editarPega:20000, borrarPega:20000, quitarRepetidas:30000, editarDoc:90000, getDocsFechas:15000, getContactos:15000, guardarContacto:15000, borrarContacto:15000, getInforme:90000, getHistorial:25000, getJefatura:20000, getDocsCelular:20000, actualizarHistorial:120000, guardarLideres:20000, subirDoc:120000, borrarDoc:15000};
+const ESPERA = {getInit:12000, getOficina:15000, saveReport:30000, marcarGuia:12000, editarReporte:15000, cargarPlan:30000, exportarExcel:90000, getDocs:15000, getReporte:15000, cambiarFoto:60000, editarPega:20000, borrarPega:20000, quitarRepetidas:30000, asignarTramos:30000, editarDoc:90000, getDocsFechas:15000, getContactos:15000, guardarContacto:15000, borrarContacto:15000, getInforme:90000, getHistorial:25000, getJefatura:20000, getDocsCelular:20000, actualizarHistorial:120000, guardarLideres:20000, subirDoc:120000, borrarDoc:15000};
 let sinRed = false;
 // EN_GOOGLE: abierta desde el link de Apps Script. Si no, es la app instalada y habla con la API (config.js)
 // mismo líder aunque esté escrito distinto (tildes, mayúsculas, punto final)
@@ -2046,10 +2046,59 @@ function pintarPlan() {
   $('planList').innerHTML = `<span class="lbl">Plan cargado ${esc(fecha)} · ${plan.length} pegas${rep ? ` · <span style="color:var(--fs)">${rep} repetidas</span>` : ''}</span>`
     + (dias ? `<p class="hint" style="margin:0 0 4px">📅 Días cargados: ${dias}</p>` : '')
     + (cuenta ? `<p class="hint" style="margin:0 0 8px">${cuenta}</p>` : '')
+    + (plan.length ? `<details id="asgBox" style="margin:0 0 10px;border:1px solid var(--line,#ddd);border-radius:12px;padding:8px 10px"${asgAbierto ? ' open' : ''}><summary style="cursor:pointer;font-weight:600">👥 Asignar líder por tramo (${esc(fechaBonita(fecha))})</summary><div id="asgRows" style="margin-top:8px"></div><button class="btn sec" id="asgMas" type="button" style="margin:6px 0">＋ Otro tramo</button><p class="hint" id="asgRes" style="margin:4px 0"></p><button class="btn" id="asgOk" type="button">Asignar</button><p class="hint" style="margin:6px 0 0">Cambia el líder de esas pegas en el plan y en lo ya reportado ese día. No borra fotos ni reportes. Usa el PIN de arriba.</p></details>` : '')
     + (rep ? `<button class="btn" id="pRep" style="margin-bottom:8px">🧹 Quitar repetidas (deja cada pega una sola vez)</button>` : '')
     + `<p class="hint" style="margin:0 0 4px">Toca una pega para corregirla. «Quitar repetidas» solo ordena el plan: no borra reportes, fotos ni guías.</p>`
     + plan.map((p, i) => `<div class="prow" data-pi="${i}" style="cursor:pointer"><div class="tx"><b>${esc(p.n)}</b>${esc(p.c)}${veces[p.k] > 1 ? ' <span class="dup">· repetida</span>' : ''}<small>${esc(p.t)}${p.u ? ' · ' + esc(p.u) : ''}</small></div><span class="tag t-p">${esc(p.l || 'Sin líder')}</span></div>`).join('');
   const b = $('pRep'); if (b) b.onclick = quitarRep;
+  if ($('asgBox')) iniAsignar(fecha, plan);
+}
+// ---- Asignar líder por tramos de N° ----
+let asgAbierto = false, asgTramos = null;
+function iniAsignar(fecha, plan) {
+  const nums = plan.map(p => parseInt(String(p.n).replace(/\D/g, ''), 10) || 0).filter(Boolean);
+  const max = nums.length ? Math.max(...nums) : 0, min = nums.length ? Math.min(...nums) : 1;
+  if (!asgTramos || asgTramos.fecha !== fecha) asgTramos = { fecha, t: [[min, max, '']] };
+  const T = asgTramos.t;
+  $('asgBox').ontoggle = () => asgAbierto = $('asgBox').open;
+  const resumen = () => {
+    const cuenta = T.map(t => nums.filter(n => n >= t[0] && n <= t[1]).length);
+    const libres = nums.filter(n => !T.some(t => n >= t[0] && n <= t[1])).length;
+    $('asgRes').innerHTML = T.map((t, i) => `${esc(t[2] || '¿líder?')}: ${t[0]} a ${t[1]} → <b>${cuenta[i]} pegas</b>`).join(' · ')
+      + (libres ? ` · <span style="color:var(--obs,#c80)">${libres} quedan como están</span>` : '');
+    return cuenta;
+  };
+  const pintar = () => {
+    $('asgRows').innerHTML = T.map((t, i) => `<div style="display:flex;gap:6px;align-items:center;margin-bottom:6px;flex-wrap:wrap">
+      <span>Desde</span><input data-a="${i}" data-c="0" type="number" inputmode="numeric" value="${t[0]}" style="width:72px;min-height:36px;font-size:16px">
+      <span>hasta</span><input data-a="${i}" data-c="1" type="number" inputmode="numeric" value="${t[1]}" style="width:72px;min-height:36px;font-size:16px">
+      <select data-a="${i}" data-c="2" style="flex:1;min-width:130px;min-height:36px;font-size:16px">${['', ...lideres].map(l => `<option value="${esc(l)}"${normL(t[2]) === normL(l) && (l || !t[2]) ? ' selected' : ''}>${l ? esc(l) : 'Elegir líder…'}</option>`).join('')}</select>
+      ${T.length > 1 ? `<button type="button" class="btn sec" data-q="${i}" style="width:auto;min-height:36px;padding:0 12px">✕</button>` : ''}</div>`).join('');
+    resumen();
+  };
+  $('asgRows').oninput = $('asgRows').onchange = e => {
+    const el = e.target.closest('[data-a]'); if (!el) return;
+    const i = +el.dataset.a, c = +el.dataset.c;
+    T[i][c] = c === 2 ? el.value : (parseInt(el.value, 10) || 0); resumen();
+  };
+  $('asgRows').onclick = e => { const q = e.target.closest('[data-q]'); if (q) { T.splice(+q.dataset.q, 1); pintar(); } };
+  $('asgMas').onclick = () => { const u = T[T.length - 1]; T.push([Math.min((u ? u[1] : 0) + 1, max), max, '']); pintar(); };
+  $('asgOk').onclick = async () => {
+    if (T.some(t => !t[2])) return alertar('Elige el líder de cada tramo.');
+    if (T.some(t => !t[0] || !t[1] || t[0] > t[1])) return alertar('Revisa los números: "desde" tiene que ser menor o igual a "hasta".');
+    const cuenta = resumen();
+    if (!cuenta.some(Boolean)) return alertar('Ningún N° de esos tramos está en el plan de este día.');
+    const pin = pinPlan(); if (!pin) return;
+    const txt = T.map((t, i) => `• ${t[2]}: pegas ${t[0]} a ${t[1]} (${cuenta[i]})`).join('\n');
+    if (!confirm(`Plan del ${fechaBonita(fecha)}:\n\n${txt}\n\nNo se borra nada. ¿Asignar?`)) return;
+    $('asgOk').disabled = true; $('asgOk').textContent = 'Asignando…';
+    try {
+      const r = await call('asignarTramos', pin, fecha, T.map(t => [t[0], t[1], t[2]]));
+      toast(`✅ Listo: ${r.plan} pegas del plan${r.reportes ? ` y ${r.reportes} reportes` : ''} cambiadas`, 'ok');
+      asgTramos = null; await recargarPlan();
+    } catch (x) { alertar('No se pudo: ' + x.message); $('asgOk').disabled = false; $('asgOk').textContent = 'Asignar'; }
+  };
+  pintar();
 }
 const pinPlan = () => { const p = $('pin').value.trim(); if (!p) { alertar('Escribe el PIN de administrador (arriba, en "Subir plan del día").'); $('pin').focus(); } return p; };
 async function recargarPlan() { try { await cargar(); } catch (e) {} pintarPlan(); }
