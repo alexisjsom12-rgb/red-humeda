@@ -1008,7 +1008,7 @@ const COD = t => Object.keys(EST).find(k => EST[k] === t) || 'ok';
 const CORTO = {ok:'OK', obs:'Obs', fs:'FS', nr:'NR', qp:'QP'};
 const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 // Tiempo máximo de espera por acción (ms). Si no hay respuesta, se trata como "sin señal".
-const ESPERA = {getInit:12000, getOficina:15000, saveReport:30000, marcarGuia:12000, editarReporte:15000, cargarPlan:30000, exportarExcel:90000, getDocs:15000, getReporte:15000, cambiarFoto:60000, editarPega:20000, borrarPega:20000, quitarRepetidas:30000, asignarTramos:30000, editarDoc:90000, getDocsFechas:15000, getContactos:15000, guardarContacto:15000, borrarContacto:15000, getInforme:90000, getHistorial:25000, getJefatura:20000, getDocsCelular:20000, actualizarHistorial:120000, guardarLideres:20000, subirDoc:120000, borrarDoc:15000};
+const ESPERA = {getInit:12000, getOficina:15000, saveReport:30000, marcarGuia:12000, editarReporte:15000, cargarPlan:30000, exportarExcel:90000, getDocs:15000, getReporte:15000, cambiarFoto:60000, editarPega:20000, borrarPega:20000, quitarRepetidas:30000, asignarTramos:30000, asignarPegas:30000, editarDoc:90000, getDocsFechas:15000, getContactos:15000, guardarContacto:15000, borrarContacto:15000, getInforme:90000, getHistorial:25000, getJefatura:20000, getDocsCelular:20000, actualizarHistorial:120000, guardarLideres:20000, subirDoc:120000, borrarDoc:15000};
 let sinRed = false;
 // EN_GOOGLE: abierta desde el link de Apps Script. Si no, es la app instalada y habla con la API (config.js)
 // mismo líder aunque esté escrito distinto (tildes, mayúsculas, punto final)
@@ -2145,15 +2145,11 @@ $('aOk').onclick = async () => {
   if (!asgSel.size) return alertar('Marca las pegas que quieres asignar.');
   const L = $('aLid').value; if (!L) { alertar('Elige el líder.'); $('aLid').focus(); return; }
   const sin = pegasDia(asgDia).filter(p => !p.l), marcadas = sin.filter(p => asgSel.has(p.id));
-  const nums = [...new Set(marcadas.map(p => p.n))];
-  // el servidor asigna por N° entre las sin líder: si hay otra sin líder con el mismo N° y no está marcada, avisar
-  const choca = sin.filter(p => !asgSel.has(p.id) && nums.indexOf(p.n) >= 0);
-  if (choca.length) return alertar(`Hay pegas sin líder con el mismo N° que no marcaste (${choca.map(p => z3(p.n) + ' ' + (p.t || '')).join(', ')}). Márcalas también o asígnalas por separado.`);
   const pin = $('aPin').value.trim(); if (!pin) { alertar('Escribe el PIN.'); $('aPin').focus(); return; }
   if (!confirm(`${fechaBonita(asgDia)}\n\nAsignar ${marcadas.length} ${marcadas.length === 1 ? 'pega' : 'pegas'} a ${L}:\n${marcadas.map(p => '• ' + z3(p.n) + ' ' + (p.c || '') + (p.u ? ' (' + p.u + ')' : '')).join('\n')}\n\nNo se borra nada. ¿Asignar?`)) return;
   $('aOk').disabled = true; $('aOk').textContent = 'Asignando…';
   try {
-    const r = await call('asignarTramos', pin, asgDia, nums.map(n => [n, n, L]), true);
+    const r = await call('asignarPegas', pin, asgDia, marcadas.map(p => ({ n: p.n, t: p.t })), L);
     $('pin').value = pin;
     toast(`✅ Listo: ${marcadas.length} pegas asignadas a ${L}`, 'ok');
     try { await cargar(); } catch (e) {}
