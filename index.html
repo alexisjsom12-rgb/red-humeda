@@ -2078,25 +2078,44 @@ function tramosTxt(ns) {   // [1,2,3,7,9,10] → "001–003, 007, 009–010"
   for (let i = 0; i < ns.length; i++) { let j = i; while (j + 1 < ns.length && ns[j + 1] === ns[j] + 1) j++; out.push(i === j ? z3(ns[i]) : z3(ns[i]) + '–' + z3(ns[j])); i = j; }
   return out.join(', ');
 }
-function abrirAsignar(f) {
-  const dias = fechasPlan.slice();
-  asgDia = f && dias.indexOf(f) >= 0 ? f : (dias.indexOf(asgDia) >= 0 ? asgDia : (dias.find(d => planTodo.some(p => p.fecha === d && !p.l)) || dias[0] || ''));
+let asgReps = {};   // reportes por día (para días que ya no están en el plan)
+function diasAsignar() {   // días del plan + últimos 10 días (tienen reportes aunque el plan ya no esté)
+  const d = new Set(fechasPlan), hoy = new Date();
+  for (let i = 0; i < 10; i++) { const x = new Date(hoy.getTime() - i * 864e5); d.add(`${z3(x.getDate()).slice(1)}-${z3(x.getMonth() + 1).slice(1)}-${x.getFullYear()}`); }
+  return [...d].sort((a, b) => fechaNumC(b) - fechaNumC(a));
+}
+function pegasDia(f) {   // pegas de ese día: las del plan + las reportadas (sin repetir N°), con su líder
+  const m = {};
+  (asgReps[f] || []).forEach(r => { const n = numP(r.n); if (n) m[n] = { n, l: r.l || '' }; });
+  planTodo.filter(p => p.fecha === f).forEach(p => { const n = numP(p.n); if (n && (!m[n] || (!m[n].l && p.l))) m[n] = { n, l: p.l || '' }; });
+  return Object.values(m);
+}
+async function cargarRepsDia(f) {
+  if (asgReps[f]) return;
+  $('aQuien').innerHTML = '<p class="hint">Cargando pegas de ese día…</p>';
+  try { const r = await call('getHistorial', f, f, [], {}); asgReps[f] = (r.filas || []).map(x => ({ n: x.n, l: x.l })); }
+  catch (e) { asgReps[f] = null; $('aQuien').innerHTML = '<p class="err">No se pudieron cargar los reportes de ese día. Revisa la señal y vuelve a elegirlo.</p>'; return; }
+}
+async function abrirAsignar(f) {
+  const dias = diasAsignar();
+  asgDia = f && dias.indexOf(f) >= 0 ? f : (dias.indexOf(asgDia) >= 0 ? asgDia : dias[0]);
   asgT = [];
   if ($('pin').value && !$('aPin').value) $('aPin').value = $('pin').value;
-  pintarAsignar(); abrirHoja('hAsg');
+  abrirHoja('hAsg'); pintarAsignar();
+  await cargarRepsDia(asgDia); asgT = []; pintarAsignar();
 }
 function pintarAsignar() {
-  const plan = planTodo.filter(p => p.fecha === asgDia);
-  const nums = plan.map(p => numP(p.n)).filter(Boolean);
-  if (!asgT.length) { const sinL = plan.filter(p => !p.l).map(p => numP(p.n)).filter(Boolean); const base = sinL.length ? sinL : nums; asgT = [[base.length ? Math.min(...base) : 1, base.length ? Math.max(...base) : 1, '']]; }
-  $('aDias').innerHTML = fechasPlan.length ? fechasPlan.map(f => { const n = planTodo.filter(p => p.fecha === f).length, sl = planTodo.filter(p => p.fecha === f && !p.l).length;
-    return `<button type="button" class="btn ${f === asgDia ? '' : 'sec'}" data-dia="${esc(f)}" style="width:auto;min-height:40px;padding:0 12px;font-size:14px">${esc(fechaBonita(f))} · ${n}${sl ? ' ⚠️' : ''}</button>`; }).join('')
-    : '<p class="hint">No hay días en el plan.</p>';
-  const grupos = {}; plan.forEach(p => { const k = p.l ? (lideres.find(l => normL(l) === normL(p.l)) || p.l) : ''; (grupos[k] = grupos[k] || []).push(numP(p.n)); });
+  const pegas = pegasDia(asgDia);
+  const nums = pegas.map(p => p.n);
+  if (!asgT.length) { const sinL = pegas.filter(p => !p.l).map(p => p.n); const base = sinL.length ? sinL : nums; asgT = [[base.length ? Math.min(...base) : 1, base.length ? Math.max(...base) : 1, '']]; }
+  $('aDias').innerHTML = diasAsignar().map(f => { const pg = pegasDia(f), sl = pg.filter(p => !p.l).length;
+    return `<button type="button" class="btn ${f === asgDia ? '' : 'sec'}" data-dia="${esc(f)}" style="width:auto;min-height:40px;padding:0 12px;font-size:14px">${esc(fechaBonita(f))}${pg.length ? ' · ' + pg.length : ''}${sl ? ' ⚠️' : ''}</button>`; }).join('');
+  const grupos = {}; pegas.forEach(p => { const k = p.l ? (lideres.find(l => normL(l) === normL(p.l)) || p.l) : ''; (grupos[k] = grupos[k] || []).push(p.n); });
   const claves = Object.keys(grupos).sort((a, b) => (a === '' ? -1 : b === '' ? 1 : a.localeCompare(b)));
+  if (asgReps[asgDia] !== undefined || planTodo.some(p => p.fecha === asgDia))
   $('aQuien').innerHTML = claves.length ? claves.map(k => `<div style="border:1px solid ${k ? 'var(--line)' : 'var(--fs)'};border-radius:12px;padding:8px 10px;margin-bottom:6px;${k ? '' : 'background:rgba(200,0,0,.05)'}">
       <b>${k ? '👷 ' + esc(k) : '⚠️ Sin líder'}</b> · ${grupos[k].length} pegas<br><small style="color:var(--mut)">${esc(tramosTxt(grupos[k]))}</small></div>`).join('')
-    : '<p class="hint">Ese día no tiene pegas.</p>';
+    : '<p class="hint">Ese día no tiene pegas ni reportes.</p>';
   $('aRows').innerHTML = asgT.map((t, i) => `<div style="display:flex;gap:6px;align-items:center;margin-bottom:6px;flex-wrap:wrap">
       <span>Desde</span><input data-a="${i}" data-c="0" type="number" inputmode="numeric" value="${t[0]}" style="width:72px;min-height:40px;font-size:16px">
       <span>hasta</span><input data-a="${i}" data-c="1" type="number" inputmode="numeric" value="${t[1]}" style="width:72px;min-height:40px;font-size:16px">
@@ -2105,12 +2124,12 @@ function pintarAsignar() {
   resumenAsignar();
 }
 function resumenAsignar() {
-  const plan = planTodo.filter(p => p.fecha === asgDia), nums = plan.map(p => numP(p.n));
+  const nums = pegasDia(asgDia).map(p => p.n);
   const cuenta = asgT.map(t => nums.filter(n => n >= t[0] && n <= t[1]).length);
   $('aRes').innerHTML = asgT.map((t, i) => `${esc(t[2] || '¿líder?')}: ${z3(t[0])} a ${z3(t[1])} → <b>${cuenta[i]} pegas</b>`).join('<br>');
   return cuenta;
 }
-$('aDias').onclick = e => { const d = e.target.closest('[data-dia]'); if (!d) return; asgDia = d.dataset.dia; asgT = []; pintarAsignar(); };
+$('aDias').onclick = async e => { const d = e.target.closest('[data-dia]'); if (!d) return; asgDia = d.dataset.dia; asgT = []; pintarAsignar(); await cargarRepsDia(asgDia); asgT = []; pintarAsignar(); };
 $('aRows').oninput = $('aRows').onchange = e => { const el = e.target.closest('[data-a]'); if (!el) return; const i = +el.dataset.a, c = +el.dataset.c; asgT[i][c] = c === 2 ? el.value : (parseInt(el.value, 10) || 0); resumenAsignar(); };
 $('aRows').onclick = e => { const q = e.target.closest('[data-q]'); if (q) { asgT.splice(+q.dataset.q, 1); pintarAsignar(); } };
 $('aMas').onclick = () => { const u = asgT[asgT.length - 1]; asgT.push([(u ? u[1] : 0) + 1, (u ? u[1] : 0) + 1, '']); pintarAsignar(); };
@@ -2129,6 +2148,7 @@ $('aOk').onclick = async () => {
     $('pin').value = pin;
     toast(`✅ Listo: ${r.plan} pegas${r.reportes ? ` y ${r.reportes} reportes` : ''} cambiadas`, 'ok');
     try { await cargar(); } catch (e) {}
+    delete asgReps[asgDia]; await cargarRepsDia(asgDia);
     asgT = []; pintarAsignar(); try { pintarPlan(); } catch (e) {}
   } catch (x) { alertar('No se pudo: ' + x.message); }
   $('aOk').disabled = false; $('aOk').textContent = 'Asignar';
