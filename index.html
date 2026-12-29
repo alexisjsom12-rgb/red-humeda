@@ -655,9 +655,11 @@ a.op{text-decoration:none}
 <div class="sheet" id="hAvc" role="dialog" aria-label="Excel avance del plan">
   <div class="asa"></div><h2 style="margin-top:0">📊 Excel avance del plan</h2>
   <p class="hint" style="margin:0 0 10px">Todas las pegas del plan: las hechas y las pendientes, por líder.</p>
-  <span class="lbl">1. Fechas</span>
-  <div id="vDias" style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px"></div>
-  <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:12px"><span>Desde</span><input type="date" id="vDe" style="flex:1;min-width:130px;min-height:42px;font-size:16px"><span>hasta</span><input type="date" id="vHa" style="flex:1;min-width:130px;min-height:42px;font-size:16px"></div>
+  <span class="lbl">1. Marca los días (puedes marcar varios)</span>
+  <div id="vRap" style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px"></div>
+  <div id="vDias" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:6px;margin-bottom:8px"></div>
+  <details style="margin-bottom:12px"><summary style="cursor:pointer;color:var(--mut)">Otras fechas (desde – hasta)</summary>
+  <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:8px"><span>Desde</span><input type="date" id="vDe" style="flex:1;min-width:130px;min-height:42px;font-size:16px"><span>hasta</span><input type="date" id="vHa" style="flex:1;min-width:130px;min-height:42px;font-size:16px"></div></details>
   <label class="lbl" for="vLid">2. Líder</label><select id="vLid" style="width:100%;min-height:44px;font-size:16px;margin-bottom:10px"></select>
   <p id="vMsg" class="hint" style="margin:0 0 10px"></p>
   <div style="display:grid;gap:8px"><button class="btn" id="vOk" type="button">⬇️ Descargar Excel</button><button class="btn sec" data-cerrar>Cerrar</button></div>
@@ -2372,30 +2374,34 @@ document.querySelectorAll('[data-ir]').forEach(b => b.onclick = () => irVista(b.
 $('opAsg').onclick = () => abrirAsignar();
 // ---------- Excel de avance del plan: pegas hechas y pendientes por líder (se arma en el teléfono) ----------
 // rango de fechas: inputs type=date (aaaa-mm-dd) ↔ dd-mm-aaaa
-const iso2 = f => { const [d, m, y] = String(f).split('-'); return `${y}-${m}-${d}`; };
-const de2 = v => { const [y, m, d] = String(v).split('-'); return `${d}-${m}-${y}`; };
-function rangoAvc() { const a = $('vDe').value, b = $('vHa').value; if (!a || !b) return []; const out = [];
-  let t = new Date(a + 'T12:00:00'), fin = new Date(b + 'T12:00:00'); if (t > fin) [t, fin] = [fin, t];
-  while (t <= fin && out.length < 32) { out.push(aTxt(t)); t = new Date(t.getTime() + 864e5); } return out; }
+let avcSel = new Set();
+function rangoAvc() { return [...avcSel].sort((a, b) => fechaNumC(a) - fechaNumC(b)); }
 const planDe = f => planTodo.filter(p => (p.fecha || fecha) === f);
-function ponerRango(n) { const h = new Date(); $('vHa').value = iso2(aTxt(h)); $('vDe').value = iso2(aTxt(new Date(h.getTime() - (n - 1) * 864e5))); if (n === -1) { const y = aTxt(new Date(h.getTime() - 864e5)); $('vDe').value = $('vHa').value = iso2(y); } pintarAvance(); }
+function diasChips() { const d = new Set(fechasPlan); if (fecha) d.add(fecha);
+  for (let i = 0; i < 14; i++) d.add(aTxt(new Date(Date.now() - i * 864e5)));
+  avcSel.forEach(f => d.add(f)); return [...d].sort((a, b) => fechaNumC(b) - fechaNumC(a)); }
+function ultimos(n) { avcSel = new Set(); for (let i = 0; i < n; i++) avcSel.add(aTxt(new Date(Date.now() - i * 864e5))); pintarAvance(); }
 function abrirAvance() {
   $('vLid').innerHTML = '<option value="">Todos los líderes</option>' + lideres.map(l => `<option>${esc(l)}</option>`).join('');
-  if (!$('vDe').value) ponerRango(1); else pintarAvance();
+  if (!avcSel.size) ultimos(1); else pintarAvance();
   abrirHoja('hAvc');
 }
 function pintarAvance() {
-  const r = rangoAvc(), hoy = hoyTxt(), ayer = aTxt(new Date(Date.now() - 864e5));
-  const es = (a, b) => r.length && r[0] === a && r[r.length - 1] === b;
-  const chip = (txt, act, n) => `<button type="button" class="btn ${act ? '' : 'sec'}" data-r="${n}" style="width:auto;min-height:40px;padding:0 14px;font-size:14px">${txt}</button>`;
-  $('vDias').innerHTML = chip('Hoy', es(hoy, hoy), 1) + chip('Ayer', es(ayer, ayer), -1) + chip('Últimos 7 días', es(aTxt(new Date(Date.now() - 6 * 864e5)), hoy), 7) + chip('Últimos 14 días', es(aTxt(new Date(Date.now() - 13 * 864e5)), hoy), 14);
-  const conPlan = r.filter(f => planDe(f).length), sin = r.length - conPlan.length;
+  const r = rangoAvc();
+  $('vRap').innerHTML = [['Hoy', 1], ['Últimos 7 días', 7], ['Últimos 14 días', 14], ['Quitar todos', 0]].map(([t, n]) => `<button type="button" class="btn sec" data-r="${n}" style="width:auto;min-height:38px;padding:0 12px;font-size:14px">${t}</button>`).join('');
+  $('vDias').innerHTML = diasChips().map(f => { const on = avcSel.has(f), [d, m] = f.split('-'), nom = fechaBonita(f).split(/[ ,]/)[0], pl = planDe(f).length;
+    return `<button type="button" data-dia="${esc(f)}" aria-pressed="${on}" style="min-height:54px;border-radius:12px;border:2px solid ${on ? 'var(--red)' : 'var(--line)'};background:${on ? 'var(--red)' : 'transparent'};color:${on ? '#fff' : 'inherit'};font:inherit;font-size:13px;line-height:1.25;cursor:pointer">${on ? '✓ ' : ''}<b>${esc(nom)}</b><br>${d}-${m}${pl ? `<br><small>📋 ${pl}</small>` : ''}</button>`; }).join('');
+  const sin = r.filter(f => !planDe(f).length).length;
   $('vMsg').className = 'hint';
-  $('vMsg').innerHTML = !r.length ? 'Elige las fechas.' : `${r.length === 1 ? esc(fechaBonita(r[0])) : r.length + ' días: ' + esc(r[0]) + ' al ' + esc(r[r.length - 1])}`
-    + (sin ? `<br>⚠️ ${sin === r.length ? 'Ningún día' : sin + (sin === 1 ? ' día no está' : ' días no están')}${sin === r.length ? ' está' : ''} en el plan: de ${sin === 1 && r.length === 1 ? 'ese día' : 'esos días'} salen solo las pegas reportadas (las pendientes ya no se pueden saber).` : '');
+  $('vMsg').innerHTML = !r.length ? 'Marca al menos un día.' : `<b>${r.length} ${r.length === 1 ? 'día marcado' : 'días marcados'}</b>`
+    + (sin ? `<br>⚠️ ${sin} ${sin === 1 ? 'día no tiene' : 'días no tienen'} plan cargado (📋): ahí salen solo las pegas reportadas, no las pendientes.` : '');
+  $('vOk').textContent = r.length ? `⬇️ Descargar Excel (${r.length} ${r.length === 1 ? 'día' : 'días'})` : '⬇️ Descargar Excel';
 }
-$('vDias').onclick = e => { const d = e.target.closest('[data-r]'); if (d) ponerRango(+d.dataset.r); };
-$('vDe').onchange = $('vHa').onchange = pintarAvance;
+$('vRap').onclick = e => { const b = e.target.closest('[data-r]'); if (b) ultimos(+b.dataset.r); };
+$('vDias').onclick = e => { const b = e.target.closest('[data-dia]'); if (!b) return; const f = b.dataset.dia; avcSel.has(f) ? avcSel.delete(f) : avcSel.add(f); pintarAvance(); };
+$('vDe').onchange = $('vHa').onchange = () => { const a = $('vDe').value, b = $('vHa').value; if (!a || !b) return;
+  let t = new Date(a + 'T12:00:00'), fin = new Date(b + 'T12:00:00'); if (t > fin) [t, fin] = [fin, t];
+  avcSel = new Set(); while (t <= fin && avcSel.size < 31) { avcSel.add(aTxt(t)); t = new Date(t.getTime() + 864e5); } pintarAvance(); };
 $('opAvc').onclick = abrirAvance;
 $('vOk').onclick = async () => {
   const r = rangoAvc(); if (!r.length) return alertar('Elige las fechas.');
