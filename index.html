@@ -2086,7 +2086,7 @@ const numP = v => parseInt(String(v).replace(/\D/g, ''), 10) || 0;
 const z3 = n => String(n).padStart(3, '0');
 let asgReps = {};   // reportes por día (para días que ya no están en el plan)
 function diasAsignar() {   // días del plan + últimos 10 días (tienen reportes aunque el plan ya no esté)
-  const d = new Set(fechasPlan), hoy = new Date();
+  const d = new Set(fechasPlan), hoy = new Date(); if (fecha) d.add(fecha);
   for (let i = 0; i < 10; i++) { const x = new Date(hoy.getTime() - i * 864e5); d.add(`${z3(x.getDate()).slice(1)}-${z3(x.getMonth() + 1).slice(1)}-${x.getFullYear()}`); }
   return [...d].sort((a, b) => fechaNumC(b) - fechaNumC(a));
 }
@@ -2094,7 +2094,7 @@ function pegasDia(f) {   // pegas de ese día: las del plan + las reportadas (si
   const m = {};
   const k = (n, t, l) => n + '|' + String(t || '').trim().toUpperCase() + '|' + normL(l);
   (asgReps[f] || []).forEach(r => { const n = numP(r.n); if (n) m[k(n, r.t, r.l)] = { n, l: r.l || '', t: r.t || '', c: r.c || '', u: r.u || '', id: n + '|' + String(r.t || '').trim() }; });
-  planTodo.filter(p => p.fecha === f).forEach(p => { const n = numP(p.n); if (n && !m[k(n, p.t, p.l)]) m[k(n, p.t, p.l)] = { n, l: p.l || '', t: p.t || '', c: p.c || '', u: p.u || '', id: n + '|' + String(p.t || '').trim() }; });
+  planTodo.filter(p => (p.fecha || fecha) === f).forEach(p => { const n = numP(p.n); if (n && !m[k(n, p.t, p.l)]) m[k(n, p.t, p.l)] = { n, l: p.l || '', t: p.t || '', c: p.c || '', u: p.u || '', id: n + '|' + String(p.t || '').trim() }; });
   return Object.values(m).sort((a, b) => a.n - b.n);
 }
 async function cargarRepsDia(f) {
@@ -2371,16 +2371,23 @@ document.querySelectorAll('[data-ir]').forEach(b => b.onclick = () => irVista(b.
 $('opAsg').onclick = () => abrirAsignar();
 // ---------- Excel de avance del plan: pegas hechas y pendientes por líder (se arma en el teléfono) ----------
 let avcDia = '';
+function diasAvance() {   // días del plan (o el día cargado) + los últimos 10 días
+  const d = new Set(fechasPlan); if (fecha) d.add(fecha);
+  for (let i = 0; i < 10; i++) d.add(aTxt(new Date(Date.now() - i * 864e5)));
+  return [...d].filter(Boolean).sort((a, b) => fechaNumC(b) - fechaNumC(a));
+}
+const planDe = f => planTodo.filter(p => (p.fecha || fecha) === f);
 function abrirAvance() {
-  const dias = fechasPlan.slice().sort((a, b) => fechaNumC(b) - fechaNumC(a));
+  const dias = diasAvance();
   if (dias.indexOf(avcDia) < 0) avcDia = dias.indexOf(fecha) >= 0 ? fecha : (dias[0] || '');
   $('vLid').innerHTML = '<option value="">Todos los líderes</option>' + lideres.map(l => `<option>${esc(l)}</option>`).join('');
-  pintarAvance(); $('vMsg').textContent = ''; abrirHoja('hAvc');
+  pintarAvance(); abrirHoja('hAvc');
 }
 function pintarAvance() {
-  const dias = fechasPlan.slice().sort((a, b) => fechaNumC(b) - fechaNumC(a));
-  $('vDias').innerHTML = dias.length ? dias.map(f => `<button type="button" class="btn ${f === avcDia ? '' : 'sec'}" data-dia="${esc(f)}" style="width:auto;min-height:40px;padding:0 12px;font-size:14px">${esc(fechaBonita(f))} · ${planTodo.filter(p => p.fecha === f).length}</button>`).join('')
-    : '<p class="hint">No hay días en el plan.</p>';
+  $('vDias').innerHTML = diasAvance().map(f => { const n = planDe(f).length;
+    return `<button type="button" class="btn ${f === avcDia ? '' : 'sec'}" data-dia="${esc(f)}" style="width:auto;min-height:40px;padding:0 12px;font-size:14px">${esc(fechaBonita(f))}${n ? ' · ' + n + ' pegas' : ''}</button>`; }).join('');
+  $('vMsg').innerHTML = planDe(avcDia).length ? '' : 'Ese día ya no está en el plan: el Excel trae solo las pegas reportadas (no se puede saber cuáles quedaron pendientes).';
+  $('vMsg').className = 'hint';
 }
 $('vDias').onclick = e => { const d = e.target.closest('[data-dia]'); if (d) { avcDia = d.dataset.dia; pintarAvance(); } };
 $('opAvc').onclick = abrirAvance;
@@ -2390,7 +2397,8 @@ $('vOk').onclick = async () => {
   $('vOk').disabled = true; msg('Armando el Excel…');
   try {
     const d = await call('getOficina', avcDia);
-    const plan = (d.plan && d.plan.length ? d.plan : planTodo.filter(p => p.fecha === avcDia));
+    let plan = (d.plan || []).filter(p => p.fecha ? p.fecha === avcDia : avcDia === (d.fechaPlan || d.fecha || fecha));
+    if (!plan.length) plan = planDe(avcDia);
     const blob = await excelAvance(avcDia, plan, d.reps || [], $('vLid').value);
     const nom = `Avance_${avcDia}${$('vLid').value ? '_' + $('vLid').value.replace(/[^\wáéíóúñÁÉÍÓÚÑ]+/g, '_') : ''}.xlsx`;
     bajarArchivo(blob, nom); msg('✅ Listo: ' + esc(nom), 'ok');
@@ -2410,7 +2418,7 @@ async function excelAvance(dia, plan, reps, soloLider) {
   const grupos = {}; filas.forEach(f => (grupos[f.l || 'Sin líder'] = grupos[f.l || 'Sin líder'] || []).push(f));
   let claves = Object.keys(grupos).sort((a, b) => a === 'Sin líder' ? 1 : b === 'Sin líder' ? -1 : a.localeCompare(b));
   if (soloLider) claves = claves.filter(k => normL(k) === normL(soloLider));
-  if (!claves.length) throw new Error('Ese líder no tiene pegas ese día');
+  if (!claves.length) throw new Error(soloLider ? 'Ese líder no tiene pegas ese día' : 'Ese día no tiene pegas ni reportes');
   const x = v => String(v == null ? '' : v).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
   const col = i => { let s = ''; i++; while (i) { const m = (i - 1) % 26; s = String.fromCharCode(65 + m) + s; i = Math.floor((i - 1) / 26); } return s; };
   const cel = (ref, v, st) => v === '' || v == null ? `<c r="${ref}" s="${st}"/>` : typeof v === 'number' ? `<c r="${ref}" s="${st}"><v>${v}</v></c>` : `<c r="${ref}" s="${st}" t="inlineStr"><is><t xml:space="preserve">${x(v)}</t></is></c>`;
