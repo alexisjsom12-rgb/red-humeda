@@ -652,6 +652,16 @@ a.op{text-decoration:none}
   <div style="display:grid;gap:8px"><button class="btn" id="cOk">Guardar</button><button class="btn sec" id="cBorrar" style="display:none">🗑️ Borrar este contacto</button><button class="btn sec" data-cerrar>Cancelar</button></div>
 </div>
 
+<div class="sheet" id="hAvc" role="dialog" aria-label="Excel avance del plan">
+  <div class="asa"></div><h2 style="margin-top:0">📊 Excel avance del plan</h2>
+  <p class="hint" style="margin:0 0 10px">Todas las pegas del plan: las hechas y las pendientes, por líder.</p>
+  <span class="lbl">1. Día</span>
+  <div id="vDias" style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px"></div>
+  <label class="lbl" for="vLid">2. Líder</label><select id="vLid" style="width:100%;min-height:44px;font-size:16px;margin-bottom:10px"></select>
+  <p id="vMsg" class="hint" style="margin:0 0 10px"></p>
+  <div style="display:grid;gap:8px"><button class="btn" id="vOk" type="button">⬇️ Descargar Excel</button><button class="btn sec" data-cerrar>Cerrar</button></div>
+</div>
+
 <div class="sheet" id="hAsg" role="dialog" aria-label="Asignar pegas a líderes">
   <div class="asa"></div><h2 style="margin-top:0">👥 Asignar pegas a líderes</h2>
   <span class="lbl">1. Elige el día</span>
@@ -697,6 +707,7 @@ a.op{text-decoration:none}
   <button class="op" data-ir="inf"><span class="ic">📄</span><span><b>Informes Word / Excel</b><small>Informe de observaciones con fotos · Entrega de turno</small></span></button>
   <button class="op" data-ir="plan"><span class="ic">📋</span><span><b>Subir plan del día</b><small>Pegar el plan y repartirlo por líder</small></span></button>
   <button class="op" id="opJef"><span class="ic">🔗</span><span><b>Link para jefatura</b><small>Solo documentos del día y avance de pegas</small></span></button>
+  <button class="op" id="opAvc"><span class="ic">📊</span><span><b>Excel avance del plan</b><small>Pegas hechas y pendientes, por líder y día</small></span></button>
   <button class="op" id="opAsg"><span class="ic">🧑‍🔧</span><span><b>Asignar pegas a líderes</b><small>Elegir día · ver quién tiene cada pega · asignar las sin líder</small></span></button>
   <button class="op" data-ir="lid"><span class="ic">👥</span><span><b>Líderes</b><small>Cambiar nombres, agregar o quitar</small></span></button>
   <button class="op instalar" id="instalar"><span class="ic">📲</span><span><b>Instalar la app</b><small>Para que abra aunque no haya señal</small></span></button>
@@ -2358,6 +2369,87 @@ document.querySelectorAll('nav button').forEach(b => b.onclick = () => {
 })();
 document.querySelectorAll('[data-ir]').forEach(b => b.onclick = () => irVista(b.dataset.ir));
 $('opAsg').onclick = () => abrirAsignar();
+// ---------- Excel de avance del plan: pegas hechas y pendientes por líder (se arma en el teléfono) ----------
+let avcDia = '';
+function abrirAvance() {
+  const dias = fechasPlan.slice().sort((a, b) => fechaNumC(b) - fechaNumC(a));
+  if (dias.indexOf(avcDia) < 0) avcDia = dias.indexOf(fecha) >= 0 ? fecha : (dias[0] || '');
+  $('vLid').innerHTML = '<option value="">Todos los líderes</option>' + lideres.map(l => `<option>${esc(l)}</option>`).join('');
+  pintarAvance(); $('vMsg').textContent = ''; abrirHoja('hAvc');
+}
+function pintarAvance() {
+  const dias = fechasPlan.slice().sort((a, b) => fechaNumC(b) - fechaNumC(a));
+  $('vDias').innerHTML = dias.length ? dias.map(f => `<button type="button" class="btn ${f === avcDia ? '' : 'sec'}" data-dia="${esc(f)}" style="width:auto;min-height:40px;padding:0 12px;font-size:14px">${esc(fechaBonita(f))} · ${planTodo.filter(p => p.fecha === f).length}</button>`).join('')
+    : '<p class="hint">No hay días en el plan.</p>';
+}
+$('vDias').onclick = e => { const d = e.target.closest('[data-dia]'); if (d) { avcDia = d.dataset.dia; pintarAvance(); } };
+$('opAvc').onclick = abrirAvance;
+$('vOk').onclick = async () => {
+  if (!avcDia) return alertar('Elige el día.');
+  const msg = (t, c) => { $('vMsg').innerHTML = t; $('vMsg').className = c || 'hint'; };
+  $('vOk').disabled = true; msg('Armando el Excel…');
+  try {
+    const d = await call('getOficina', avcDia);
+    const plan = (d.plan && d.plan.length ? d.plan : planTodo.filter(p => p.fecha === avcDia));
+    const blob = await excelAvance(avcDia, plan, d.reps || [], $('vLid').value);
+    const nom = `Avance_${avcDia}${$('vLid').value ? '_' + $('vLid').value.replace(/[^\wáéíóúñÁÉÍÓÚÑ]+/g, '_') : ''}.xlsx`;
+    bajarArchivo(blob, nom); msg('✅ Listo: ' + esc(nom), 'ok');
+  } catch (x) { msg('No se pudo: ' + esc(x.message) + '. Para esto necesitas señal.', 'err'); }
+  $('vOk').disabled = false;
+};
+async function excelAvance(dia, plan, reps, soloLider) {
+  if (typeof JSZip === 'undefined') await new Promise((ok, mal) => { const sc = document.createElement('script'); sc.src = ((typeof EN_GOOGLE !== 'undefined' && EN_GOOGLE) ? PAGES : '') + 'jszip.min.js'; sc.onload = ok; sc.onerror = () => mal(new Error('No se pudo cargar el armador de archivos')); document.head.appendChild(sc); });
+  const K = (n, t) => (parseInt(String(n).replace(/\D/g, ''), 10) || 0) + '|' + String(t || '').trim().toUpperCase();
+  const porK = {}; reps.forEach(r => { porK[K(r.n, r.t)] = r; if (r.tagOrig) porK[K(r.n, r.tagOrig)] = porK[K(r.n, r.tagOrig)] || r; });
+  const usados = new Set(), filas = [];
+  const nomL = l => l ? (lideres.find(x => normL(x) === normL(l)) || l) : '';
+  plan.forEach(p => { const r = porK[K(p.n, p.t)]; if (r) usados.add(r);
+    filas.push({ n: p.n, c: p.c, t: p.t, u: p.u, a: p.a, l: nomL(p.l || (r && r.lider)), r }); });
+  reps.forEach(r => { if (!usados.has(r)) filas.push({ n: r.n, c: r.c, t: r.t, u: '', a: '', l: nomL(r.lider), r, fuera: 1 }); });
+  filas.sort((a, b) => String(a.n).localeCompare(String(b.n), 'es', { numeric: true }));
+  const grupos = {}; filas.forEach(f => (grupos[f.l || 'Sin líder'] = grupos[f.l || 'Sin líder'] || []).push(f));
+  let claves = Object.keys(grupos).sort((a, b) => a === 'Sin líder' ? 1 : b === 'Sin líder' ? -1 : a.localeCompare(b));
+  if (soloLider) claves = claves.filter(k => normL(k) === normL(soloLider));
+  if (!claves.length) throw new Error('Ese líder no tiene pegas ese día');
+  const x = v => String(v == null ? '' : v).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  const col = i => { let s = ''; i++; while (i) { const m = (i - 1) % 26; s = String.fromCharCode(65 + m) + s; i = Math.floor((i - 1) / 26); } return s; };
+  const cel = (ref, v, st) => v === '' || v == null ? `<c r="${ref}" s="${st}"/>` : typeof v === 'number' ? `<c r="${ref}" s="${st}"><v>${v}</v></c>` : `<c r="${ref}" s="${st}" t="inlineStr"><is><t xml:space="preserve">${x(v)}</t></is></c>`;
+  const hoja = (cab, rows, anchos, conFiltro) => {
+    let out = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheetViews><sheetView workbookViewId="0"><pane ySplit="1" topLeftCell="A2" activePane="bottomLeft" state="frozen"/></sheetView></sheetViews><cols>${anchos.map((w, i) => `<col min="${i + 1}" max="${i + 1}" width="${w}" customWidth="1"/>`).join('')}</cols><sheetData>`;
+    out += `<row r="1">${cab.map((h, i) => cel(col(i) + 1, h, 1)).join('')}</row>`;
+    rows.forEach((r, ri) => { const n = ri + 2; out += `<row r="${n}">${r.cells.map((v, i) => {
+      if (v && typeof v === "object") return `<c r="${col(i)}${n}" s="${r.st === 2 ? 2 : 4}" t="str"><f>HYPERLINK("${x(v.link)}","Ver foto")</f><v>Ver foto</v></c>`;
+      return cel(col(i) + n, v, r.st); }).join('')}</row>`; });
+    out += `</sheetData>${conFiltro && rows.length ? `<autoFilter ref="A1:${col(cab.length - 1)}${rows.length + 1}"/>` : ''}</worksheet>`;
+    return out;
+  };
+  const CAB = ['N°', 'Componente', 'TAG', 'Ubicación', 'Área', 'Líder', 'Estado', 'Técnico', 'Hora', 'Observación', 'Pulgadas', 'Guía', 'Foto'];
+  const ANCH = [7, 26, 30, 22, 16, 18, 26, 18, 16, 40, 10, 8, 11];
+  const filaX = f => { const r = f.r;
+    return { st: r ? 3 : 2, cells: [f.n, f.c || (r && r.c) || '', f.t || '', f.u || '', f.a || '', f.l || 'Sin líder',
+      r ? (r.e || 'Reportada') + (f.fuera ? ' (fuera del plan)' : '') : '❌ PENDIENTE', r ? r.tec || '' : '', r ? r.hora || '' : '', r ? r.o || '' : '', r ? r.pulg || '' : '',
+      r ? (r.guia ? 'Sí' : 'No') : '', r && r.url ? { link: r.url } : ''] }; };
+  const sheets = [];
+  // Resumen
+  const res = claves.map(k => { const g = grupos[k], h = g.filter(f => f.r).length; return { st: 3, cells: [k, g.length, h, g.length - h, g.length ? Math.round(h * 100 / g.length) + '%' : '—'] }; });
+  if (claves.length > 1) { const t = claves.reduce((a, k) => a + grupos[k].length, 0), h = claves.reduce((a, k) => a + grupos[k].filter(f => f.r).length, 0);
+    res.push({ st: 1, cells: ['TOTAL', t, h, t - h, t ? Math.round(h * 100 / t) + '%' : '—'] }); }
+  sheets.push({ nombre: 'Resumen ' + dia, xml: hoja(['Líder', 'Pegas', 'Hechas', 'Pendientes', 'Avance'], res, [26, 10, 10, 12, 10], false) });
+  const usadosN = new Set();
+  claves.forEach(k => { let nm = String(k).replace(/^l[ií]der\s+/i, '').replace(/[\[\]:*?\/\\.]/g, '').trim().slice(0, 28) || 'Líder';
+    while (usadosN.has(nm)) nm += '_'; usadosN.add(nm);
+    const g = grupos[k].slice().sort((a, b) => (a.r ? 1 : 0) - (b.r ? 1 : 0) || String(a.n).localeCompare(String(b.n), 'es', { numeric: true }));
+    sheets.push({ nombre: nm, xml: hoja(CAB, g.map(filaX), ANCH, true) }); });
+  const z = new JSZip();
+  z.file('[Content_Types].xml', `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/>${sheets.map((s, i) => `<Override PartName="/xl/worksheets/sheet${i + 1}.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>`).join('')}</Types>`);
+  z.file('_rels/.rels', `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>`);
+  z.file('xl/workbook.xml', `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets>${sheets.map((s, i) => `<sheet name="${x(s.nombre)}" sheetId="${i + 1}" r:id="rId${i + 1}"/>`).join('')}</sheets>${sheets.map((s, i) => i ? `<definedNames></definedNames>` : '').join('').replace(/<definedNames><\/definedNames>/g, '')}</workbook>`);
+  z.file('xl/_rels/workbook.xml.rels', `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">${sheets.map((s, i) => `<Relationship Id="rId${i + 1}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet${i + 1}.xml"/>`).join('')}<Relationship Id="rId${sheets.length + 1}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>`);
+  z.file('xl/styles.xml', `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><fonts count="3"><font><sz val="10"/><name val="Calibri"/></font><font><b/><sz val="10"/><color rgb="FFFFFFFF"/><name val="Calibri"/></font><font><u/><sz val="10"/><color rgb="FF0563C1"/><name val="Calibri"/></font></fonts><fills count="4"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill><fill><patternFill patternType="solid"><fgColor rgb="FFC00000"/></patternFill></fill><fill><patternFill patternType="solid"><fgColor rgb="FFFDE2E2"/></patternFill></fill></fills><borders count="2"><border/><border><left style="thin"><color rgb="FFD0D0D0"/></left><right style="thin"><color rgb="FFD0D0D0"/></right><top style="thin"><color rgb="FFD0D0D0"/></top><bottom style="thin"><color rgb="FFD0D0D0"/></bottom></border></borders><cellStyleXfs count="1"><xf/></cellStyleXfs><cellXfs count="5"><xf/><xf fontId="1" fillId="2" borderId="1" applyFont="1" applyFill="1" applyBorder="1"><alignment vertical="center" wrapText="1"/></xf><xf fillId="3" borderId="1" applyFill="1" applyBorder="1"><alignment vertical="top" wrapText="1"/></xf><xf borderId="1" applyBorder="1"><alignment vertical="top" wrapText="1"/></xf><xf fontId="2" borderId="1" applyFont="1" applyBorder="1"/></cellXfs></styleSheet>`);
+  sheets.forEach((s, i) => z.file(`xl/worksheets/sheet${i + 1}.xml`, s.xml));
+  return z.generateAsync({ type: 'blob', mimeType: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
+}
+
 document.querySelectorAll('[data-volver]').forEach(b => b.onclick = () => irVista(vistaMain));
 
 // ---------- Historial por fechas y estados ----------
