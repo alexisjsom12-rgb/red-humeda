@@ -655,8 +655,9 @@ a.op{text-decoration:none}
 <div class="sheet" id="hAvc" role="dialog" aria-label="Excel avance del plan">
   <div class="asa"></div><h2 style="margin-top:0">📊 Excel avance del plan</h2>
   <p class="hint" style="margin:0 0 10px">Todas las pegas del plan: las hechas y las pendientes, por líder.</p>
-  <span class="lbl">1. Día</span>
-  <div id="vDias" style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px"></div>
+  <span class="lbl">1. Fechas</span>
+  <div id="vDias" style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px"></div>
+  <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:12px"><span>Desde</span><input type="date" id="vDe" style="flex:1;min-width:130px;min-height:42px;font-size:16px"><span>hasta</span><input type="date" id="vHa" style="flex:1;min-width:130px;min-height:42px;font-size:16px"></div>
   <label class="lbl" for="vLid">2. Líder</label><select id="vLid" style="width:100%;min-height:44px;font-size:16px;margin-bottom:10px"></select>
   <p id="vMsg" class="hint" style="margin:0 0 10px"></p>
   <div style="display:grid;gap:8px"><button class="btn" id="vOk" type="button">⬇️ Descargar Excel</button><button class="btn sec" data-cerrar>Cerrar</button></div>
@@ -2370,55 +2371,70 @@ document.querySelectorAll('nav button').forEach(b => b.onclick = () => {
 document.querySelectorAll('[data-ir]').forEach(b => b.onclick = () => irVista(b.dataset.ir));
 $('opAsg').onclick = () => abrirAsignar();
 // ---------- Excel de avance del plan: pegas hechas y pendientes por líder (se arma en el teléfono) ----------
-let avcDia = '';
-function diasAvance() {   // días del plan (o el día cargado) + los últimos 10 días
-  const d = new Set(fechasPlan); if (fecha) d.add(fecha);
-  for (let i = 0; i < 10; i++) d.add(aTxt(new Date(Date.now() - i * 864e5)));
-  return [...d].filter(Boolean).sort((a, b) => fechaNumC(b) - fechaNumC(a));
-}
+// rango de fechas: inputs type=date (aaaa-mm-dd) ↔ dd-mm-aaaa
+const iso2 = f => { const [d, m, y] = String(f).split('-'); return `${y}-${m}-${d}`; };
+const de2 = v => { const [y, m, d] = String(v).split('-'); return `${d}-${m}-${y}`; };
+function rangoAvc() { const a = $('vDe').value, b = $('vHa').value; if (!a || !b) return []; const out = [];
+  let t = new Date(a + 'T12:00:00'), fin = new Date(b + 'T12:00:00'); if (t > fin) [t, fin] = [fin, t];
+  while (t <= fin && out.length < 32) { out.push(aTxt(t)); t = new Date(t.getTime() + 864e5); } return out; }
 const planDe = f => planTodo.filter(p => (p.fecha || fecha) === f);
+function ponerRango(n) { const h = new Date(); $('vHa').value = iso2(aTxt(h)); $('vDe').value = iso2(aTxt(new Date(h.getTime() - (n - 1) * 864e5))); if (n === -1) { const y = aTxt(new Date(h.getTime() - 864e5)); $('vDe').value = $('vHa').value = iso2(y); } pintarAvance(); }
 function abrirAvance() {
-  const dias = diasAvance();
-  if (dias.indexOf(avcDia) < 0) avcDia = dias.indexOf(fecha) >= 0 ? fecha : (dias[0] || '');
   $('vLid').innerHTML = '<option value="">Todos los líderes</option>' + lideres.map(l => `<option>${esc(l)}</option>`).join('');
-  pintarAvance(); abrirHoja('hAvc');
+  if (!$('vDe').value) ponerRango(1); else pintarAvance();
+  abrirHoja('hAvc');
 }
 function pintarAvance() {
-  $('vDias').innerHTML = diasAvance().map(f => { const n = planDe(f).length;
-    return `<button type="button" class="btn ${f === avcDia ? '' : 'sec'}" data-dia="${esc(f)}" style="width:auto;min-height:40px;padding:0 12px;font-size:14px">${esc(fechaBonita(f))}${n ? ' · ' + n + ' pegas' : ''}</button>`; }).join('');
-  $('vMsg').innerHTML = planDe(avcDia).length ? '' : 'Ese día ya no está en el plan: el Excel trae solo las pegas reportadas (no se puede saber cuáles quedaron pendientes).';
+  const r = rangoAvc(), hoy = hoyTxt(), ayer = aTxt(new Date(Date.now() - 864e5));
+  const es = (a, b) => r.length && r[0] === a && r[r.length - 1] === b;
+  const chip = (txt, act, n) => `<button type="button" class="btn ${act ? '' : 'sec'}" data-r="${n}" style="width:auto;min-height:40px;padding:0 14px;font-size:14px">${txt}</button>`;
+  $('vDias').innerHTML = chip('Hoy', es(hoy, hoy), 1) + chip('Ayer', es(ayer, ayer), -1) + chip('Últimos 7 días', es(aTxt(new Date(Date.now() - 6 * 864e5)), hoy), 7) + chip('Últimos 14 días', es(aTxt(new Date(Date.now() - 13 * 864e5)), hoy), 14);
+  const conPlan = r.filter(f => planDe(f).length), sin = r.length - conPlan.length;
   $('vMsg').className = 'hint';
+  $('vMsg').innerHTML = !r.length ? 'Elige las fechas.' : `${r.length === 1 ? esc(fechaBonita(r[0])) : r.length + ' días: ' + esc(r[0]) + ' al ' + esc(r[r.length - 1])}`
+    + (sin ? `<br>⚠️ ${sin === r.length ? 'Ningún día' : sin + (sin === 1 ? ' día no está' : ' días no están')}${sin === r.length ? ' está' : ''} en el plan: de ${sin === 1 && r.length === 1 ? 'ese día' : 'esos días'} salen solo las pegas reportadas (las pendientes ya no se pueden saber).` : '');
 }
-$('vDias').onclick = e => { const d = e.target.closest('[data-dia]'); if (d) { avcDia = d.dataset.dia; pintarAvance(); } };
+$('vDias').onclick = e => { const d = e.target.closest('[data-r]'); if (d) ponerRango(+d.dataset.r); };
+$('vDe').onchange = $('vHa').onchange = pintarAvance;
 $('opAvc').onclick = abrirAvance;
 $('vOk').onclick = async () => {
-  if (!avcDia) return alertar('Elige el día.');
+  const r = rangoAvc(); if (!r.length) return alertar('Elige las fechas.');
   const msg = (t, c) => { $('vMsg').innerHTML = t; $('vMsg').className = c || 'hint'; };
-  $('vOk').disabled = true; msg('Armando el Excel…');
+  $('vOk').disabled = true;
   try {
-    const d = await call('getOficina', avcDia);
-    let plan = (d.plan || []).filter(p => p.fecha ? p.fecha === avcDia : avcDia === (d.fechaPlan || d.fecha || fecha));
-    if (!plan.length) plan = planDe(avcDia);
-    const blob = await excelAvance(avcDia, plan, d.reps || [], $('vLid').value);
-    const nom = `Avance_${avcDia}${$('vLid').value ? '_' + $('vLid').value.replace(/[^\wáéíóúñÁÉÍÓÚÑ]+/g, '_') : ''}.xlsx`;
+    const dias = [];
+    for (let i = 0; i < r.length; i++) {
+      msg(`Trayendo ${esc(r[i])} (${i + 1} de ${r.length})…`);
+      const d = await call('getOficina', r[i]);
+      let plan = (d.plan || []).filter(p => p.fecha ? p.fecha === r[i] : r[i] === (d.fechaPlan || d.fecha || fecha));
+      if (!plan.length) plan = planDe(r[i]);
+      dias.push({ dia: r[i], plan, reps: d.reps || [] });
+    }
+    msg('Armando el Excel…');
+    const blob = await excelAvance(dias, $('vLid').value);
+    const tramo = r.length === 1 ? r[0] : r[0] + '_al_' + r[r.length - 1];
+    const nom = `Avance_${tramo}${$('vLid').value ? '_' + $('vLid').value.replace(/^l[ií]der\s+/i, '').replace(/[^\wáéíóúñÁÉÍÓÚÑ]+/g, '_') : ''}.xlsx`;
     bajarArchivo(blob, nom); msg('✅ Listo: ' + esc(nom), 'ok');
   } catch (x) { msg('No se pudo: ' + esc(x.message) + '. Para esto necesitas señal.', 'err'); }
   $('vOk').disabled = false;
 };
-async function excelAvance(dia, plan, reps, soloLider) {
+async function excelAvance(dias, soloLider) {
   if (typeof JSZip === 'undefined') await new Promise((ok, mal) => { const sc = document.createElement('script'); sc.src = ((typeof EN_GOOGLE !== 'undefined' && EN_GOOGLE) ? PAGES : '') + 'jszip.min.js'; sc.onload = ok; sc.onerror = () => mal(new Error('No se pudo cargar el armador de archivos')); document.head.appendChild(sc); });
   const K = (n, t) => (parseInt(String(n).replace(/\D/g, ''), 10) || 0) + '|' + String(t || '').trim().toUpperCase();
-  const porK = {}; reps.forEach(r => { porK[K(r.n, r.t)] = r; if (r.tagOrig) porK[K(r.n, r.tagOrig)] = porK[K(r.n, r.tagOrig)] || r; });
   const usados = new Set(), filas = [];
   const nomL = l => l ? (lideres.find(x => normL(x) === normL(l)) || l) : '';
-  plan.forEach(p => { const r = porK[K(p.n, p.t)]; if (r) usados.add(r);
-    filas.push({ n: p.n, c: p.c, t: p.t, u: p.u, a: p.a, l: nomL(p.l || (r && r.lider)), r }); });
-  reps.forEach(r => { if (!usados.has(r)) filas.push({ n: r.n, c: r.c, t: r.t, u: '', a: '', l: nomL(r.lider), r, fuera: 1 }); });
-  filas.sort((a, b) => String(a.n).localeCompare(String(b.n), 'es', { numeric: true }));
+  dias.forEach(({ dia, plan, reps }) => {
+    const porK = {}; reps.forEach(r => { porK[K(r.n, r.t)] = r; if (r.tagOrig) porK[K(r.n, r.tagOrig)] = porK[K(r.n, r.tagOrig)] || r; });
+    plan.forEach(p => { const r = porK[K(p.n, p.t)]; if (r) usados.add(r);
+      filas.push({ dia, n: p.n, c: p.c, t: p.t, u: p.u, a: p.a, l: nomL(p.l || (r && r.lider)), r }); });
+    reps.forEach(r => { if (!usados.has(r)) filas.push({ dia, n: r.n, c: r.c, t: r.t, u: '', a: '', l: nomL(r.lider), r, fuera: plan.length ? 1 : 0 }); });
+  });
+  const conPlan = new Set(dias.filter(d => d.plan.length).map(d => d.dia));
+  filas.sort((a, b) => fechaNumC(a.dia) - fechaNumC(b.dia) || String(a.n).localeCompare(String(b.n), 'es', { numeric: true }));
   const grupos = {}; filas.forEach(f => (grupos[f.l || 'Sin líder'] = grupos[f.l || 'Sin líder'] || []).push(f));
   let claves = Object.keys(grupos).sort((a, b) => a === 'Sin líder' ? 1 : b === 'Sin líder' ? -1 : a.localeCompare(b));
   if (soloLider) claves = claves.filter(k => normL(k) === normL(soloLider));
-  if (!claves.length) throw new Error(soloLider ? 'Ese líder no tiene pegas ese día' : 'Ese día no tiene pegas ni reportes');
+  if (!claves.length) throw new Error(soloLider ? 'Ese líder no tiene pegas en esas fechas' : 'No hay pegas ni reportes en esas fechas');
   const x = v => String(v == null ? '' : v).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
   const col = i => { let s = ''; i++; while (i) { const m = (i - 1) % 26; s = String.fromCharCode(65 + m) + s; i = Math.floor((i - 1) / 26); } return s; };
   const cel = (ref, v, st) => v === '' || v == null ? `<c r="${ref}" s="${st}"/>` : typeof v === 'number' ? `<c r="${ref}" s="${st}"><v>${v}</v></c>` : `<c r="${ref}" s="${st}" t="inlineStr"><is><t xml:space="preserve">${x(v)}</t></is></c>`;
@@ -2431,22 +2447,27 @@ async function excelAvance(dia, plan, reps, soloLider) {
     out += `</sheetData>${conFiltro && rows.length ? `<autoFilter ref="A1:${col(cab.length - 1)}${rows.length + 1}"/>` : ''}</worksheet>`;
     return out;
   };
-  const CAB = ['N°', 'Componente', 'TAG', 'Ubicación', 'Área', 'Líder', 'Estado', 'Técnico', 'Hora', 'Observación', 'Pulgadas', 'Guía', 'Foto'];
-  const ANCH = [7, 26, 30, 22, 16, 18, 26, 18, 16, 40, 10, 8, 11];
+  const CAB = ['Fecha', 'N°', 'Componente', 'TAG', 'Ubicación', 'Área', 'Líder', 'Estado', 'Técnico', 'Hora', 'Observación', 'Pulgadas', 'Guía', 'Foto'];
+  const ANCH = [11, 7, 26, 30, 22, 16, 18, 26, 18, 16, 40, 10, 8, 11];
   const filaX = f => { const r = f.r;
-    return { st: r ? 3 : 2, cells: [f.n, f.c || (r && r.c) || '', f.t || '', f.u || '', f.a || '', f.l || 'Sin líder',
+    return { st: r ? 3 : 2, cells: [f.dia, f.n, f.c || (r && r.c) || '', f.t || '', f.u || '', f.a || '', f.l || 'Sin líder',
       r ? (r.e || 'Reportada') + (f.fuera ? ' (fuera del plan)' : '') : '❌ PENDIENTE', r ? r.tec || '' : '', r ? r.hora || '' : '', r ? r.o || '' : '', r ? r.pulg || '' : '',
       r ? (r.guia ? 'Sí' : 'No') : '', r && r.url ? { link: r.url } : ''] }; };
   const sheets = [];
-  // Resumen
-  const res = claves.map(k => { const g = grupos[k], h = g.filter(f => f.r).length; return { st: 3, cells: [k, g.length, h, g.length - h, g.length ? Math.round(h * 100 / g.length) + '%' : '—'] }; });
-  if (claves.length > 1) { const t = claves.reduce((a, k) => a + grupos[k].length, 0), h = claves.reduce((a, k) => a + grupos[k].filter(f => f.r).length, 0);
-    res.push({ st: 1, cells: ['TOTAL', t, h, t - h, t ? Math.round(h * 100 / t) + '%' : '—'] }); }
-  sheets.push({ nombre: 'Resumen ' + dia, xml: hoja(['Líder', 'Pegas', 'Hechas', 'Pendientes', 'Avance'], res, [26, 10, 10, 12, 10], false) });
+  // Resumen: por líder y por día
+  const fila = (nom, g, dia) => { const h = g.filter(f => f.r).length, plan = !dia || conPlan.has(dia);
+    return [nom, g.length, h, plan ? g.length - h : 'sin plan', plan && g.length ? Math.round(h * 100 / g.length) + '%' : '—']; };
+  const res = [], diasL = dias.map(d => d.dia);
+  claves.forEach(k => { const g = grupos[k];
+    if (diasL.length > 1) diasL.forEach(d => { const gd = g.filter(f => f.dia === d); if (gd.length) res.push({ st: 3, cells: [d, ...fila(k, gd, d)] }); });
+    res.push({ st: diasL.length > 1 ? 1 : 3, cells: [diasL.length > 1 ? 'Total' : diasL[0], ...fila(k, g)] }); });
+  if (claves.length > 1) res.push({ st: 1, cells: ['TOTAL', ...fila('Todos', claves.flatMap(k => grupos[k]))] });
+  const tit = diasL.length > 1 ? diasL[0] + ' al ' + diasL[diasL.length - 1] : diasL[0];
+  sheets.push({ nombre: 'Resumen', xml: hoja(['Fecha', 'Líder', 'Pegas', 'Hechas', 'Pendientes', 'Avance'], res, [12, 26, 10, 10, 12, 10], true) });
   const usadosN = new Set();
   claves.forEach(k => { let nm = String(k).replace(/^l[ií]der\s+/i, '').replace(/[\[\]:*?\/\\.]/g, '').trim().slice(0, 28) || 'Líder';
     while (usadosN.has(nm)) nm += '_'; usadosN.add(nm);
-    const g = grupos[k].slice().sort((a, b) => (a.r ? 1 : 0) - (b.r ? 1 : 0) || String(a.n).localeCompare(String(b.n), 'es', { numeric: true }));
+    const g = grupos[k].slice().sort((a, b) => fechaNumC(b.dia) - fechaNumC(a.dia) || (a.r ? 1 : 0) - (b.r ? 1 : 0) || String(a.n).localeCompare(String(b.n), 'es', { numeric: true }));
     sheets.push({ nombre: nm, xml: hoja(CAB, g.map(filaX), ANCH, true) }); });
   const z = new JSZip();
   z.file('[Content_Types].xml', `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/>${sheets.map((s, i) => `<Override PartName="/xl/worksheets/sheet${i + 1}.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>`).join('')}</Types>`);
